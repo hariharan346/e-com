@@ -1,0 +1,816 @@
+<!--checkout.html-->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Checkout - TechHub</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="{% static 'images/techhub_logo.png' %}"
+    />
+    <meta
+      name="description"
+      content="Complete your order at TechHub - secure checkout process"
+    />
+    <link rel="stylesheet" href="{% static 'css/home.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/products.css' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .checkout-main {
+        min-height: calc(100vh - 80px);
+        background: #0a0a0a;
+        padding: 40px 0;
+      }
+      .checkout-hero {
+        background: linear-gradient(
+          135deg,
+          #1a1a1a 0%,
+          #2d1b69 50%,
+          #0a0a0a 100%
+        );
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+      }
+      .checkout-hero::before {
+        content: "";
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(0, 245, 255, 0.1) 0%,
+          transparent 70%
+        );
+        animation: rotate 20s linear infinite;
+        top: -50%;
+        left: -50%;
+      }
+      .checkout-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #ffffff 0%, #00f5ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+      }
+      .checkout-layout {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .checkout-form {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 5px 25px rgba(0, 245, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .saved-addresses {
+        background: rgba(0, 245, 255, 0.05);
+        border: 1px solid rgba(0, 245, 255, 0.2);
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+      .saved-addresses-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+      .saved-addresses-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #00f5ff;
+      }
+      .add-address-btn {
+        padding: 6px 12px;
+        background: rgba(0, 245, 255, 0.2);
+        color: #00f5ff;
+        border: 1px solid rgba(0, 245, 255, 0.3);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .add-address-btn:hover {
+        background: rgba(0, 245, 255, 0.3);
+        border-color: #00f5ff;
+      }
+      .address-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .address-card:hover {
+        border-color: rgba(0, 245, 255, 0.5);
+        background: rgba(0, 245, 255, 0.1);
+      }
+      .address-card.selected {
+        border-color: #00f5ff;
+        background: rgba(0, 245, 255, 0.15);
+      }
+      .address-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .address-radio {
+        accent-color: #00f5ff;
+      }
+      .address-name {
+        font-weight: 600;
+        color: #ffffff;
+      }
+      .address-default-badge {
+        background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+        color: #000;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: auto;
+      }
+      .address-details {
+        color: #b0b0b0;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        padding-left: 30px;
+      }
+      .form-section {
+        margin-bottom: 30px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+      .form-section h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #00f5ff;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .form-section h3::before {
+        content: "";
+        width: 4px;
+        height: 20px;
+        background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+        border-radius: 2px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+      .form-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #e0e0e0;
+        margin-bottom: 8px;
+      }
+      .form-input,
+      textarea.form-input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #ffffff;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+      .form-input:focus,
+      textarea.form-input:focus {
+        outline: none;
+        border-color: #00f5ff;
+        box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .form-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .payment-options {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .payment-option {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .payment-option:hover {
+        border-color: rgba(0, 245, 255, 0.5);
+        background: rgba(0, 245, 255, 0.1);
+      }
+      .payment-option.selected {
+        border-color: #00f5ff;
+        background: rgba(0, 245, 255, 0.15);
+      }
+      .payment-option input {
+        margin-right: 15px;
+        accent-color: #00f5ff;
+      }
+      .payment-option-content {
+        flex: 1;
+      }
+      .payment-option-title {
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 5px;
+      }
+      .payment-option-desc {
+        font-size: 0.85rem;
+        color: #b0b0b0;
+      }
+      .qr-code-container {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 245, 255, 0.2);
+      }
+      .qr-code-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+      .upi-instructions {
+        background: rgba(0, 245, 255, 0.05);
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 245, 255, 0.2);
+        margin-bottom: 15px;
+      }
+      .upi-instructions p {
+        color: #e0e0e0;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+      }
+      .upi-instructions p:last-child {
+        margin-bottom: 0;
+      }
+      .checkout-button {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+        color: #000000;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+      }
+      .checkout-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 245, 255, 0.4);
+      }
+      .checkout-button:disabled {
+        background: rgba(102, 102, 102, 0.3);
+        color: #666;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      .order-summary {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 5px 25px rgba(0, 245, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+      }
+      .order-summary h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #00f5ff;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .order-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .order-item:last-child {
+        border-bottom: none;
+      }
+      .order-item-image {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.5rem;
+      }
+      .order-item-details {
+        flex: 1;
+      }
+      .order-item-name {
+        font-weight: 600;
+        color: #ffffff;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+      .order-item-price {
+        color: #00f5ff;
+        font-weight: 600;
+      }
+      .order-item-qty {
+        color: #b0b0b0;
+        font-size: 0.85rem;
+      }
+      .order-totals {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .order-total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        color: #e0e0e0;
+      }
+      .order-total-row.final {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #00f5ff;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(0, 245, 255, 0.3);
+      }
+      .security-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(0, 245, 255, 0.1);
+        border-radius: 8px;
+        border: 1px solid rgba(0, 245, 255, 0.3);
+        color: #00f5ff;
+        font-size: 0.9rem;
+      }
+      .error-message {
+        background: rgba(255, 0, 0, 0.1);
+        border: 1px solid rgba(255, 0, 0, 0.3);
+        color: #ff6b6b;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      @keyframes rotate {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 968px) {
+        .checkout-layout {
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+        .order-summary {
+          position: static;
+          order: -1;
+        }
+        .checkout-title {
+          font-size: 2rem;
+        }
+      }
+      @media (max-width: 768px) {
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .checkout-form,
+        .order-summary {
+          padding: 20px;
+        }
+        .checkout-layout {
+          padding: 0 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="nav-container">
+        <div class="logo">
+          <a href="{% url 'home' %}">TechHub</a>
+        </div>
+        <nav>
+          <ul class="nav-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'products' %}">Products</a></li>
+            <li><a href="{% url 'categories' %}">Categories</a></li>
+            <li><a href="{% url 'deals' %}">Deals</a></li>
+            <li><a href="{% url 'contact' %}">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <div class="nav-icons">
+            <a
+              href="{% url 'cart' %}"
+              class="cart-icon active"
+              title="Shopping Cart"
+            >
+              🛒
+              <span class="cart-count">{{ cart.total_items }}</span>
+            </a>
+            <div class="user-menu">
+              <span class="user-name">{{ user.username }}</span>
+              <div class="dropdown">
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'orders' %}">Orders</a>
+                <a href="{% url 'logout' %}">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="checkout-main">
+      <section class="checkout-hero">
+        <div class="container">
+          <h1 class="checkout-title">🛒 Secure Checkout</h1>
+          <p
+            style="
+              text-align: center;
+              color: #b0b0b0;
+              position: relative;
+              z-index: 2;
+            "
+          >
+            Complete your order securely
+          </p>
+        </div>
+      </section>
+      <div class="checkout-layout">
+        <div class="checkout-form">
+          <div id="errorContainer"></div>
+
+          <!-- Saved Addresses Section -->
+          {% if user.addresses.exists %}
+          <div class="saved-addresses">
+            <div class="saved-addresses-header">
+              <div class="saved-addresses-title">📍 Select Saved Address</div>
+              <a href="{% url 'manage_addresses' %}" class="add-address-btn"
+                >Manage Addresses</a
+              >
+            </div>
+            {% for address in user.addresses.all %}
+            <div
+              class="address-card"
+              data-address-id="{{ address.id }}"
+              data-fullname="{{ address.full_name }}"
+              data-email="{{ address.email }}"
+              data-phone="{{ address.phone }}"
+              data-address="{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}"
+              data-city="{{ address.city }}"
+              data-state="{{ address.state }}"
+              data-zip="{{ address.zip_code }}"
+              data-country="{{ address.country }}"
+            >
+              <div class="address-card-header">
+                <input
+                  type="radio"
+                  name="saved_address"
+                  value="{{ address.id }}"
+                  class="address-radio"
+                  {%
+                  if
+                  address.is_default
+                  %}checked{%
+                  endif
+                  %}
+                />
+                <span class="address-name">{{ address.full_name }}</span>
+                {% if address.is_default %}
+                <span class="address-default-badge">Default</span>
+                {% endif %}
+              </div>
+              <div class="address-details">
+                {{ address.address_line1 }}{% if address.address_line2 %}, {{
+                address.address_line2 }}{% endif %}<br />
+                {{ address.city }}, {{ address.state }} {{ address.zip_code
+                }}<br />
+                Phone: {{ address.phone }} | Email: {{ address.email }}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="saved-addresses">
+            <div class="saved-addresses-header">
+              <div class="saved-addresses-title">📍 No saved addresses</div>
+              <a href="{% url 'manage_addresses'  %}" class="add-address-btn"
+                >+ Add New</a
+              >
+            </div>
+            <p style="color: #b0b0b0; font-size: 0.9rem; margin-top: 10px">
+              Save an address for faster checkout in the future
+            </p>
+          </div>
+          {% endif %}
+
+          <form
+            method="POST"
+            action="{% url 'place_order' %}"
+            id="checkoutForm"
+          >
+            {% csrf_token %}
+            <div class="form-section">
+              <h3>👤 Contact Information</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="email">Email Address</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-input"
+                    placeholder="john@example.com"
+                    value="{% if default_address %}{{ default_address.email }}{% else %}{{ user.email }}{% endif %}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="phone">Phone Number</label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    class="form-input"
+                    placeholder="+91 98765 43210"
+                    value="{% if default_address %}{{ default_address.phone }}{% endif %}"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h3>🚚 Shipping Address</h3>
+              <div class="form-group full-width">
+                <label class="form-label" for="shipping_address"
+                  >Street Address</label
+                >
+                <input
+                  type="text"
+                  id="shipping_address"
+                  name="shipping_address"
+                  class="form-input"
+                  placeholder="123 Main Street, Apt 4B"
+                  value="{% if default_address %}{{ default_address.address_line1 }}{% if default_address.address_line2 %}, {{ default_address.address_line2 }}{% endif %}{% endif %}"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="shipping_city">City</label>
+                  <input
+                    type="text"
+                    id="shipping_city"
+                    name="shipping_city"
+                    class="form-input"
+                    placeholder="New Delhi"
+                    value="{% if default_address %}{{ default_address.city }}{% endif %}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="shipping_state"
+                    >State/Province</label
+                  >
+                  <input
+                    type="text"
+                    id="shipping_state"
+                    name="shipping_state"
+                    class="form-input"
+                    placeholder="Delhi"
+                    value="{% if default_address %}{{ default_address.state }}{% endif %}"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="shipping_zip"
+                    >ZIP/Postal Code</label
+                  >
+                  <input
+                    type="text"
+                    id="shipping_zip"
+                    name="shipping_zip"
+                    class="form-input"
+                    placeholder="110001"
+                    value="{% if default_address %}{{ default_address.zip_code }}{% endif %}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="shipping_country"
+                    >Country</label
+                  >
+                  <input
+                    type="text"
+                    id="shipping_country"
+                    name="shipping_country"
+                    class="form-input"
+                    value="{% if default_address %}{{ default_address.country }}{% else %}India{% endif %}"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h3>📝 Additional Notes (Optional)</h3>
+              <div class="form-group">
+                <textarea
+                  id="notes"
+                  name="notes"
+                  class="form-input"
+                  rows="3"
+                  placeholder="Any special instructions for your order..."
+                ></textarea>
+              </div>
+            </div>
+            <div class="form-section">
+              <h3>💳 Payment Method</h3>
+              <div class="payment-options">
+                <label class="payment-option selected">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    value="cod"
+                    checked
+                  />
+                  <div class="payment-option-content">
+                    <div class="payment-option-title">💵 Cash on Delivery</div>
+                    <div class="payment-option-desc">
+                      Pay when your order is delivered
+                    </div>
+                  </div>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="upi" />
+                  <div class="payment-option-content">
+                    <div class="payment-option-title">📱 UPI Payment</div>
+                    <div class="payment-option-desc">
+                      Pay via Google Pay, PhonePe, Paytm, or any UPI app
+                    </div>
+                  </div>
+                </label>
+              </div>
+              <div id="upiOptions" style="display: none; margin-top: 20px">
+                <input type="hidden" name="upi_provider" value="upi" />
+                <div class="qr-code-container">
+                  <h4
+                    style="
+                      color: #00f5ff;
+                      margin-bottom: 15px;
+                      text-align: center;
+                    "
+                  >
+                    Scan QR Code to Pay
+                  </h4>
+                  <div class="qr-code-wrapper" id="qrCodeWrapper">
+                    <div style="display: inline-block; padding: 10px; background: white; border-radius: 12px;">
+                      <img src="{% static 'images/frame.png' %}" alt="UPI QR Code" style="width: 250px; height: 250px; display: block;">
+                    </div>
+                  </div>
+                  <div class="upi-instructions">
+                    <p>1. Open your UPI app (Google Pay, PhonePe, Paytm, BHIM, etc.)</p>
+                    <p>2. Scan the QR code above</p>
+                    <p>
+                      3. Amount will be auto-filled:
+                      <strong style="color: #00f5ff" id="paymentAmount"
+                        >₹{item.total_price}</strong
+                      >
+                    </p>
+                    <p>4. Complete the payment in your UPI app</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="checkout-button" id="placeOrderBtn">
+              🔒 Place Order Securely
+            </button>
+          </form>
+        </div>
+        <div class="order-summary">
+          <h3>📋 Order Summary</h3>
+          {% if cart.items.exists %} {% for item in cart.items.all %}
+          <div class="order-item">
+            <div class="order-item-image">
+              {% if item.product.primary_image %}
+              <img
+                src="{{ item.product.primary_image.image.url }}"
+                alt="{{ item.product.name }}"
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                  border-radius: 6px;
+                "
+              />
+              {% else %} 📱 {% endif %}
+            </div>
+            <div class="order-item-details">
+              <div class="order-item-name">{{ item.product.name }}</div>
+              <div class="order-item-qty">Qty: {{ item.quantity }}</div>
+              <div class="order-item-price">₹{{ item.total_price }}</div>
+            </div>
+          </div>
+          {% endfor %} {% else %}
+          <p style="text-align: center; color: #888; padding: 40px 0">
+            Your cart is empty
+          </p>
+          {% endif %}
+          <div class="order-totals">
+            <div class="order-total-row">
+              <span>Subtotal:</span>
+              <span id="subtotal"
+                >₹{{ cart.total_price|floatformat:2|default:"0.00" }}</span
+              >
+            </div>
+            <div class="order-total-row">
+              <span>Shipping:</span>
+              <span id="shipping">₹50.00</span>
+            </div>
+            <div class="order-total-row final">
+              <span>Total:</span>
+              <span id="finalTotal">₹0.00</span>
+            </div>
+          </div>
+          <div class="security-badge">🔒 Secure SSL Encryption</div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>TechHub</h3>
+          <p>Your premier destination for cutting-edge electronics.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container">
+          <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+    <script src="{% static 'js/home.js' %}" defer></script>
+    <script src="{% static 'js/checkout.js' %}" defer></script>
+  </body>
+</html>

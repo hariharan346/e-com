@@ -1,0 +1,256 @@
+{% load static %} {% load currency_filters %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Categories - TechHub</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="{% static 'images/techhub_logo.png' %}"
+    />
+    <meta
+      name="description"
+      content="Browse product categories at TechHub - find electronics, gadgets, and tech accessories"
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/products.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/categories.css' %}" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="{% static 'images/favicon.ico' %}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body
+    style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+  >
+    <!-- Header -->
+    <header class="header">
+      <div class="nav-container">
+        <div class="logo">
+          <a href="{% url 'home' %}">TechHub</a>
+        </div>
+        <nav>
+          <ul class="nav-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'products' %}">Products</a></li>
+            <li><a href="{% url 'deals' %}">Deals</a></li>
+            <li><a href="{% url 'contact' %}">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <div class="main-search-container">
+                        <form method="GET" action="{% url 'products' %}" class="main-search-form" id="productSearchForm">
+                            <div class="search-input-wrapper">
+                                <input type="text" 
+                                       name="q" 
+                                       placeholder="Search for products, brands, categories..." 
+                                       value="{{ request.GET.q }}" 
+                                       class="main-search-input"
+                                       id="mainSearchInput"
+                                       autocomplete="off">
+                                <button type="submit" class="search-btn">
+                                    <span class="search-icon">🔍</span>
+                                </button>
+                                <div class="search-suggestions" id="searchSuggestions"></div>
+                            </div>
+                        </form>
+                    </div>
+          <div class="nav-icons">
+            {% if user.is_authenticated %}
+            <a
+              href="{% url 'wishlist' %}"
+              class="wishlist-icon"
+              title="Wishlist"
+            >
+              ❤️
+              <span class="wishlist-count">0</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+              🛒
+              <span class="cart-count" id="cartCount"
+                >{{ cart.total_items|default:0 }}</span
+              >
+            </a>
+            {% if user.is_authenticated %}
+            <div class="user-menu">
+              <span class="user-name">{{ user.username }}</span>
+              <div class="dropdown">
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'orders' %}">Orders</a>
+                <a href="{% url 'logout' %}">Logout</a>
+              </div>
+            </div>
+            {% else %}
+            <a href="{% url 'login' %}" class="login-btn">Login</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Categories Page Content -->
+    <main class="categories-main">
+      <!-- Page Header -->
+      <section class="categories-hero">
+        <div class="container">
+          <div class="categories-header">
+            <h1>📂 Product Categories</h1>
+            <p>Explore our diverse range of electronic categories</p>
+
+            <div class="categories-stats">
+              <div class="stat-item">
+                <span class="stat-number">{{ categories.count }}</span>
+                <span class="stat-label">Categories</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number"
+                  >{{ total_products_count|default:"0" }}</span
+                >
+                <span class="stat-label">Products</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">{{ active_brands|default:"0" }}</span>
+                <span class="stat-label">Brands</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Grid -->
+      {% if categories %}
+      <div class="categories-grid">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="category-card">
+          <div class="category-image">{{ category.icon|default:"📦" }}</div>
+          <div class="category-content">
+            <h3 class="category-name">{{ category.name }}</h3>
+            <div class="category-count">
+                {{ category.active_products_count }} Products Available
+            </div>
+            <p class="category-description">
+              {{ category.description|default:"Discover amazing products in this
+              category"|truncatewords:15 }}
+            </p>
+
+            {% if category.meta_keywords %}
+            <div class="category-features">
+              {% for keyword in category.meta_keywords|slice:":3" %}
+              <span class="feature-tag">{{ keyword }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <!-- Empty State -->
+      <div class="empty-categories">
+        <div class="empty-categories-icon">📂</div>
+        <h3>No Categories Found</h3>
+        <p>
+          We're currently organizing our product categories. In the meantime,
+          explore our full product collection.
+        </p>
+        <a href="{% url 'products' %}" class="browse-products-btn">
+          🛍️ Browse All Products
+        </a>
+      </div>
+      {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>TechHub</h3>
+          <p>
+            Your premier destination for cutting-edge electronics and
+            technology.
+          </p>
+        </div>
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'products' %}">Products</a></li>
+            <li><a href="{% url 'categories' %}">Categories</a></li>
+            <li><a href="{% url 'deals' %}">Special Deals</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Categories</h3>
+          <ul>
+            {% for category in categories|slice:":4" %}
+            <li>
+              <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="{% url 'contact' %}">Contact Us</a></li>
+            <li><a href="{% url 'support' %}">Help Center</a></li>
+            <li><a href="{% url 'shipping_info' %}">Shipping Info</a></li>
+            <li><a href="{% url 'returns' %}">Returns</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container">
+          <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Cart Preview Modal -->
+    <div id="cartModal" class="cart-modal">
+      <div class="cart-content">
+        <div class="cart-header">
+          <h3>Shopping Cart</h3>
+          <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+          <div class="cart-total">Total: $<span id="cartTotal">0.00</span></div>
+          <div class="cart-actions">
+            <a href="{% url 'cart' %}" class="view-cart-btn">View Cart</a>
+            <a href="{% url 'checkout' %}" class="checkout-btn">Checkout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+      const csrfToken = '{{ csrf_token }}';
+      const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+    </script>
+    <script src="{% static 'js/home.js' %}"></script>
+    <script src="{% static 'js/categories.js' %}"></script>
+  </body>
+</html>

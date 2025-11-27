@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Forgot Password</title>
+    <link rel="stylesheet" href="{% static 'css/indexstyle.css' %}">
+    <link rel="icon" href="{% static 'images/logo.png' %}" />
+</head>
+<body>
+    <div class="login-box">
+        <img id="image" src="{% static 'images/techhub_bgremove.png' %}" alt="Techhub Logo" />
+        <h2>Forgot Your Password?</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <span id="error-box" style="height:60px; color:{% if message.tags == 'error' %}red{% else %}#00f5ff{% endif %}; font-weight:bold; position:absolute; text-shadow: 0 0 8px rgba(0,0,0,0.8);">
+                    {{ message }}
+                </span>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Enter your username" autocomplete="off"/>
+            <button type="submit">Reset your password</button>
+        </form>
+        <p><a href="{% url 'login' %}" id="link">Back to Login</a></p>
+    </div>
+</body>
+</html>

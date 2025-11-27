@@ -1,0 +1,258 @@
+{% load static %}
+{% load currency_filters %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Wishlist - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <meta name="description" content="Your saved products and wishlist items at TechHub">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    <link rel="stylesheet" href="{% static 'css/wishlist.css' %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="search-box">
+                    <form method="GET" action="{% url 'search' %}" id="searchForm">
+                        <input type="text" name="q" placeholder="Search electronics..." id="searchInput" value="{{ request.GET.q }}">
+                    </form>
+                </div>
+                <div class="nav-icons">
+                    <a href="{% url 'wishlist' %}" class="wishlist-icon active" title="Wishlist">
+                        ❤️
+                        <span class="wishlist-count">{{ wishlist_items.count }}</span>
+                    </a>
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    <div class="user-menu">
+                        <span class="user-name">{{ user.username }}</span>
+                        <div class="dropdown">
+                            <a href="{% url 'profile' %}">Profile</a>
+                            <a href="{% url 'orders' %}">Orders</a>
+                            <a href="{% url 'logout' %}">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Wishlist Page Content -->
+    <main class="wishlist-main">
+        <!-- Page Header -->
+        <section class="wishlist-hero">
+            <div class="container">
+                <div class="wishlist-header">
+                    <h1>❤️ My Wishlist</h1>
+                    <p>Your saved products and favorites</p>
+                    
+                    <div class="wishlist-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ wishlist_items.count }}</span>
+                            <span class="stat-label">Saved Items</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ total_value|default:"0.00"|inr_currency }}</span>
+                            <span class="stat-label">Total Value</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            {% if wishlist_items %}
+            <!-- Wishlist Actions -->
+            <div class="wishlist-actions">
+                <button class="action-btn primary" onclick="addAllToCart()">
+                    🛒 Add All to Cart
+                </button>
+                <button class="action-btn secondary" onclick="clearWishlist()">
+                    🗑️ Clear Wishlist
+                </button>
+                <a href="{% url 'home' %}" class="action-btn secondary">
+                    🔍 Continue Shopping
+                </a>
+            </div>
+
+            <!-- Wishlist Items Grid -->
+            <div class="products-grid">
+                {% for item in wishlist_items %}
+                <div class="wishlist-item" data-product-id="{{ item.product.id }}" data-wishlist-id="{{ item.id }}">
+                    <div class="wishlist-item-image">
+                        {% if item.product.images.exists %}
+                            <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                            <div class="placeholder-icon">📱</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="wishlist-item-info">
+                        <h3 class="wishlist-item-title">
+                            <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                        </h3>
+                        <p class="wishlist-item-brand">{{ item.product.brand.name }}</p>
+                        
+                        <div class="wishlist-item-price">
+                            {{ item.product.price|inr_currency }}
+                            {% if item.product.original_price %}
+                                <span style="text-decoration: line-through; color: #666; font-size: 0.9rem; margin-left: 10px;">
+                                    {{ item.product.original_price|inr_currency }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="wishlist-item-added">
+                            Added {{ item.created_at|timesince }} ago
+                        </div>
+                        
+                        <div class="wishlist-item-buttons">
+                            {% if item.product.is_in_stock %}
+                                <button class="wishlist-btn add-to-cart-btn" onclick="addToCartFromWishlist({{ item.product.id }}, '{{ item.product.name|escapejs }}')">
+                                    🛒 Add to Cart
+                                </button>
+                            {% else %}
+                                <button class="wishlist-btn add-to-cart-btn" disabled style="opacity: 0.5;">
+                                    Out of Stock
+                                </button>
+                            {% endif %}
+                            <button class="wishlist-btn remove-from-wishlist-btn" onclick="removeFromWishlist({{ item.product.id }})">
+                                ❤️ Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% else %}
+            <!-- Empty Wishlist -->
+            <div class="empty-wishlist">
+                <div class="empty-wishlist-icon">💔</div>
+                <h3>Your wishlist is empty</h3>
+                <p>Start adding products you love to your wishlist. You can save items for later and keep track of products you want to purchase.</p>
+                <a href="{% url 'products' %}" class="action-btn primary">
+                    🛍️ Start Shopping
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div id="clearWishlistModal" class="confirmation-modal">
+    <div class="modal-overlay" onclick="closeClearWishlistModal()"></div>
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Clear Wishlist?</h3>
+            <button class="modal-close" onclick="closeClearWishlistModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-icon">⚠️</div>
+            <p>Are you sure you want to remove all items from your wishlist?</p>
+            <p class="modal-warning">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn cancel-btn" onclick="closeClearWishlistModal()">
+                Cancel
+            </button>
+            <button class="modal-btn confirm-btn" onclick="confirmClearWishlist()">
+                Yes, Clear All
+            </button>
+        </div>
+    </div>
+</div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and technology.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Special Deals</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Account</h3>
+                <ul>
+                    <li><a href="{% url 'profile' %}">My Account</a></li>
+                    <li><a href="{% url 'orders' %}">Order History</a></li>
+                    <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                    <li><a href="{% url 'manage_addresses' %}">Addresses</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Cart Preview Modal -->
+    <div id="cartModal" class="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h3>Shopping Cart</h3>
+                <button class="close-cart" onclick="toggleCart()">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    Total: <span id="cartTotal">₹0.00</span>
+                </div>
+                <div class="cart-actions">
+                    <a href="{% url 'cart' %}" class="view-cart-btn">View Cart</a>
+                    <a href="{% url 'checkout' %}" class="checkout-btn">Checkout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+    </script>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/home.js'  %}" defer></script>
+    <script src="{% static 'js/wishlist.js' %}" defer></script>
+</body>
+</html>

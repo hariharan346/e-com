@@ -1,0 +1,264 @@
+{% load static %}
+{% load currency_filters %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}TechHub - Premium Electronics Store{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <meta name="description" content="{% block meta_description %}Discover the latest in cutting-edge technology, from smartphones to smart homes. Premium quality, unbeatable prices.{% endblock %}">
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                    <div class="main-search-container">
+                        <form method="GET" action="{% url 'products' %}" class="main-search-form" id="productSearchForm">
+                            <div class="search-input-wrapper">
+                                <input type="text" 
+                                       name="q" 
+                                       placeholder="Search for products, brands, categories..." 
+                                       value="{{ request.GET.q }}" 
+                                       class="main-search-input"
+                                       id="mainSearchInput"
+                                       autocomplete="off">
+                                <button type="submit" class="search-btn">
+                                    <span class="search-icon">🔍</span>
+                                </button>
+                                <div class="search-suggestions" id="searchSuggestions"></div>
+                            </div>
+                        </form>
+                    </div>
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            {% if wishlist_count %}
+                                <span class="wishlist-count">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    <!-- Updated Cart Icon - Direct Redirect -->
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Next-Gen Electronics</h1>
+            <p>Discover the latest in cutting-edge technology, from smartphones to smart homes. Premium quality, unbeatable prices.</p>
+            <a href="{% url 'products' %}" class="cta-button">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="featured-section" id="products">
+        <div class="container">
+            <div class="section-title">
+                <h2>Featured Products</h2>
+                <p>Handpicked tech essentials at incredible prices</p>
+            </div>
+            <div class="products-grid">
+                {% for product in featured_products %}
+                <div class="product-card" data-product-id="{{ product.id }}">
+                    <div class="product-image">
+                        {% if product.images.exists %}
+                            <img src="{{ product.images.first.image.url }}" alt="{{ product.images.first.alt_text|default:product.name }}">
+                        {% else %}
+                            <div class="placeholder-icon">{{ product.category.icon }}</div>
+                        {% endif %}
+                        {% if product.is_on_sale %}
+                            <span class="sale-badge">-{{ product.discount_percentage }}%</span>
+                        {% endif %}
+                        {% if not product.is_in_stock %}
+                            <span class="stock-badge">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">
+                            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                        </h3>
+                        <p class="product-brand">{{ product.brand.name }}</p>
+                        <div class="product-pricing">
+                            <span class="product-price">{{ product.price|inr_currency }}</span>
+                            {% if product.original_price %}
+                                <span class="original-price">{{ product.original_price|inr_currency }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-actions">
+                            {% if product.is_in_stock %}
+                                <button class="add-to-cart" onclick="addToCart({{ product.id }}, '{{ product.name }}')">
+                                    Add to Cart
+                                </button>
+                            {% else %}
+                                <button class="add-to-cart disabled" disabled>
+                                    Out of Stock
+                                </button>
+                            {% endif %}
+                            {% if user.is_authenticated %}
+                                <button class="wishlist-btn" onclick="toggleWishlist({{ product.id }})" 
+                                        data-in-wishlist="{% if product.id in user_wishlist %}true{% else %}false{% endif %}">
+                                    <span class="heart">{% if product.id in user_wishlist %}❤️{% else %}🤍{% endif %}</span>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-products">
+                    <p>No featured products available at the moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="categories">
+        <div class="container">
+            <div class="section-title">
+                <h2>Shop by Category</h2>
+                <p>Find exactly what you're looking for</p>
+            </div>
+            <div class="categories-grid">
+                {% for category in categories %}
+                <div class="category-card">
+                    <a href="{{ category.get_absolute_url }}">
+                        <div class="category-icon">{{ category.icon }}</div>
+                        <h3 class="category-title">{{ category.name }}</h3>
+                        <p class="category-subtitle">{{ category.description }}</p>
+                        <span class="category-count">{{ category.product_count }} products</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and technology. We bring you the future, today.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">📘</a>
+                    <a href="#" aria-label="Twitter">🐦</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="LinkedIn">💼</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Special Deals</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="{% url 'support' %}">Support Center</a></li>
+                    <li><a href="{% url 'shipping_info' %}">Shipping Info</a></li>
+                    <li><a href="{% url 'returns' %}">Returns</a></li>
+                    <li><a href="{% url 'warranty' %}">Warranty</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Account</h3>
+                <ul>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'profile' %}">My Account</a></li>
+                        <li><a href="{% url 'orders' %}">Order History</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                        <li><a href="{% url 'manage_addresses' %}">Addresses</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms_of_service' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'cookie_policy' %}">Cookie Policy</a></li>
+                    <li><a href="{% url 'refund_policy' %}">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved. | Designed for the future of retail.</p>
+                <div class="payment-methods">
+                    <span>We Accept:</span>
+                    <span class="payment-icon">💳</span>
+                    <span class="payment-icon">🏦</span>
+                    <span class="payment-icon">📱</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/home.js' %}"></script>
+    <!-- CSRF Token for AJAX -->
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+        const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+        const userId = {% if user.is_authenticated %}{{ user.id }}{% else %}null{% endif %};
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

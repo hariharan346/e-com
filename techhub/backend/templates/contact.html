@@ -1,0 +1,614 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Contact Us - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <meta name="description" content="Get in touch with TechHub - we're here to help with your electronics needs">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        .contact-main {
+            min-height: calc(100vh - 80px);
+            background: #0a0a0a;
+            padding: 40px 0;
+        }
+        
+        .contact-hero {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b69 50%, #0a0a0a 100%);
+            color: white;
+            padding: 60px 0 40px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        
+        .contact-hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,245,255,0.1) 0%, transparent 70%);
+            animation: rotate 5s linear infinite;
+            top: -50%;
+            left: -50%;
+        }
+        
+        .contact-header {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .contact-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffffff 0%, #00f5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        .contact-header p {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .contact-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .contact-form {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0,245,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .contact-form h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00f5ff;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+        
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-family: inherit;
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0,245,255,0.3);
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-select option {
+            background: #2a2a2a;
+            color: white;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,245,255,0.4);
+        }
+        
+        .submit-btn:disabled {
+            background: rgba(102,102,102,0.3);
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .contact-info {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0,245,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .contact-info h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00f5ff;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .info-item:hover {
+            background: rgba(0,245,255,0.1);
+            border-color: rgba(0,245,255,0.3);
+        }
+        
+        .info-icon {
+            font-size: 1.5rem;
+            color: #00f5ff;
+            margin-top: 2px;
+        }
+        
+        .info-content h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        
+        .info-content p {
+            color: #b0b0b0;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        .info-content a {
+            color: #00f5ff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .info-content a:hover {
+            color: #0080ff;
+        }
+        
+        .business-hours {
+            background: rgba(0,245,255,0.1);
+            border: 1px solid rgba(0,245,255,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .business-hours h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #00f5ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hours-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .hours-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #e0e0e0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .hours-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .hours-list .day {
+            font-weight: 600;
+        }
+        
+        .hours-list .time {
+            color: #00f5ff;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(180deg); }
+        }
+        
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(0,245,255,0.5)); }
+            to { filter: drop-shadow(0 0 30px rgba(0,245,255,0.8)); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 968px) {
+            .contact-layout {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .contact-form,
+            .contact-info {
+                padding: 30px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .contact-hero {
+                padding: 40px 0 30px;
+            }
+            
+            .contact-header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .contact-form,
+            .contact-info {
+                padding: 25px;
+            }
+            
+            .contact-layout {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            <span class="wishlist-count">0</span>
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contact Page Content -->
+    <main class="contact-main">
+        <!-- Page Header -->
+        <section class="contact-hero">
+            <div class="container">
+                <div class="contact-header">
+                    <h1>💬 Get in Touch</h1>
+                    <p>Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="contact-layout">
+            <!-- Contact Form -->
+            <div class="contact-form">
+                <h2>📝 Send us a Message</h2>
+                
+                <form method="POST" action="{% url 'contact' %}" id="contactForm">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="name">Full Name</label>
+                        <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" class="form-input" placeholder="Enter your phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="subject">Subject</label>
+                        <select id="subject" name="subject" class="form-select" required>
+                            <option value="">Select a subject</option>
+                            <option value="general">General Inquiry</option>
+                            <option value="support">Technical Support</option>
+                            <option value="order">Order Issue</option>
+                            <option value="return">Return/Refund</option>
+                            <option value="complaint">Complaint</option>
+                            <option value="suggestion">Suggestion</option>
+                            <option value="partnership">Business Partnership</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="message">Message</label>
+                        <textarea id="message" name="message" class="form-textarea" placeholder="Tell us how we can help you..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        📧 Send Message
+                    </button>
+                </form>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="contact-info">
+                <h2>📍 Contact Information</h2>
+                
+                <div class="info-item">
+                    <div class="info-icon">📧</div>
+                    <div class="info-content">
+                        <h3>Email Us</h3>
+                        <p>
+                            <a href="mailto:support@techhub.com">support@techhub.com</a><br>
+                            <a href="mailto:sales@techhub.com">sales@techhub.com</a>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">📞</div>
+                    <div class="info-content">
+                        <h3>Call Us</h3>
+                        <p>
+                            <a href="tel:+1234567890">+1 (234) 567-8900</a><br>
+                            <a href="tel:+1234567891">+1 (234) 567-8901</a>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">📍</div>
+                    <div class="info-content">
+                        <h3>Visit Us</h3>
+                        <p>
+                            123 Tech Street<br>
+                            Innovation District<br>
+                            San Francisco, CA 94105<br>
+                            United States
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">💬</div>
+                    <div class="info-content">
+                        <h3>Live Chat</h3>
+                        <p>
+                            Available 24/7 on our website<br>
+                            <a href="#" onclick="openLiveChat()">Start Live Chat</a>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="business-hours">
+                    <h3>⏰ Business Hours</h3>
+                    <ul class="hours-list">
+                        <li><span class="day">Monday - Friday</span> <span class="time">9:00 AM - 8:00 PM</span></li>
+                        <li><span class="day">Saturday</span> <span class="time">10:00 AM - 6:00 PM</span></li>
+                        <li><span class="day">Sunday</span> <span class="time">12:00 PM - 5:00 PM</span></li>
+                        <li><span class="day">Holidays</span> <span class="time">Closed</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and exceptional customer service.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                    <li><a href="{% url 'support' %}">Help Center</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
+                    <li><a href="{% url 'returns' %}">Returns</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        window.djangoConfig = {
+            isAuthenticated: {% if user.is_authenticated %}true{% else %}false{% endif %},
+            csrfToken: '{{ csrf_token }}',
+            userId: {% if user.is_authenticated %}{{ user.id }}{% else %}null{% endif %}
+        };
+    </script>
+    <script src="{% static 'js/home.js' %}"></script>
+    
+    <script>
+        // Form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = '📤 Sending Message...';
+            
+            const formData = new FormData(this);
+            
+            fetch('{% url "contact" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': window.djangoConfig.csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message || 'Message sent successfully!', 'success');
+                    this.reset();
+                } else {
+                    showToast(data.error || 'Failed to send message', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Contact form error:', error);
+                showToast('Error sending message. Please try again.', 'error');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            });
+        });
+        
+        // Live chat function
+        function openLiveChat() {
+            showToast('Live chat feature coming soon!', 'info');
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load cart count
+            if (typeof loadCartFromServer === 'function') {
+                loadCartFromServer();
+            }
+            
+            // Add entrance animations
+            const elements = document.querySelectorAll('.contact-form, .contact-info, .info-item');
+            elements.forEach((element, index) => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    element.style.transition = 'all 0.6s ease';
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+        
+        console.log('TechHub Contact loaded successfully! 💬');
+    </script>
+</body>
+</html>

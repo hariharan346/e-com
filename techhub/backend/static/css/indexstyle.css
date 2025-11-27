@@ -1,0 +1,267 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bolder;
+    background: #0a0a0a;
+    background-size: 400% 400%;
+    animation: gradientBG 8s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Container */
+.login-box {
+    position: relative;
+    cursor: default;
+    padding: 60px 28px;
+    width: 420px;
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border-radius: 28px;
+    color: #212c33;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 8px 36px rgba(0, 245, 255, 0.2), 0 0 70px rgba(0, 245, 255, 0.3);
+    border: 1.8px solid rgba(0, 245, 255, 0.2);
+    backdrop-filter: blur(8px);
+    z-index: 2;
+    overflow: hidden;
+}
+
+.login-box::before {
+    content: "";
+    position: absolute;
+    inset: -80px;
+    z-index: 0;
+    background: radial-gradient(circle at 65% 5%, #2d1b69 0%, transparent 80%),
+                radial-gradient(circle at 10% 90%, #0080ff 0%, transparent 80%);
+    animation: rotate 22s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* Logo */
+.login-box img {
+    z-index: 1;
+    position: relative;
+    width: 102px;
+    margin-bottom: 16px;
+}
+
+/* Heading */
+.login-box h2 {
+    z-index: 1;
+    position: relative;
+    margin-bottom: 18px;
+    font-size: 1.95rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #00f5ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: glow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    0%   { filter: brightness(1); }
+    100% { filter: brightness(1.2); }
+}
+
+/* Inputs Shared Styles */
+.login-box input[type="text"],
+.login-box input[type="email"],
+.password-wrapper input {
+    width: 90%;
+    height: 48px;
+    padding: 13px 14px;
+    font-size: 1.1rem;
+    color: #fff;
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid rgba(0, 245, 255, 0.4);
+    outline: none;
+    text-align: left;
+    display: block;
+    margin: 18px auto;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+}
+
+/* Password Wrapper (acts as input) */
+.password-wrapper {
+    width: 100%;
+    margin: 18px auto;
+    position: relative;
+    height: 48px;
+}
+
+/* Password Input */
+.password-wrapper input {
+    padding-right: 44px; /* enough space for eye */
+}
+/* Placeholder */
+.login-box input::placeholder, .password-wrapper input::placeholder {
+    color: #b0b0b0;
+    opacity: 0.85;
+    font-weight: 400;
+    font-size: 1.06rem;
+}
+
+/* Focus */
+.login-box input[type="text"]:focus,
+.login-box input[type="email"]:focus,
+.password-wrapper input:focus {
+    border-bottom: 2.5px solid #00f5ff;
+}
+
+/* Eye Icon in password */
+.eye {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 3;
+    opacity: 0.7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.eye:hover {
+    opacity: 1;
+}
+
+.eye img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    filter: invert(0.7) sepia(1) saturate(3) hue-rotate(160deg) brightness(1.2);
+}
+
+/* Error Message */
+#error-box {
+    display: block;
+    min-height: 18px;
+    font-size: 1rem;
+    color: #ff4757;
+    margin: 10px 0;
+    text-align: center;
+    z-index: 1;
+    position: relative;  /* Add this */
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.8), 0 2px 4px rgba(0, 0, 0, 0.6);  /* Add shadow for contrast */
+    font-weight: 600;  /* Make it bolder */
+}
+
+/* Links & Signup */
+a {
+    text-decoration: none;
+    color: #0080ff;
+    font-weight: bold;
+    z-index: 1;
+    position: relative;
+}
+
+#link {
+    margin: 20px 0;
+    display: inline-block;
+}
+
+#link:hover {
+    color: #00f5ff;
+    text-decoration: underline;
+}
+
+/* Button */
+.login-box button {
+    width: 69%;
+    padding: 13px;
+    margin-top: 28px;
+    border: none;
+    border-radius: 19px;
+    background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+    color: #000;
+    font-weight: 700;
+    font-size: 1.05rem;
+    box-shadow: 0 0 9px rgba(0, 245, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.login-box button:hover {
+    background: linear-gradient(135deg, #0080ff 0%, #00f5ff 100%);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(0, 245, 255, 0.5);
+    letter-spacing: 2px;
+    transform: translateY(-2px);
+}
+
+.login-box button:active {
+    transform: translateY(0);
+}
+
+.login-box button:disabled {
+    background-color: #777;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Footer Text */
+.login-box p {
+    margin-top: 38px;
+    font-size: 0.95rem;
+    color: #888;
+    z-index: 1;
+}
+
+.login-box p a {
+    color: #00f5ff;
+}
+
+.login-box p a:hover {
+    color: #0080ff;
+}
+
+/* Responsive */
+@media (max-width: 678px) {
+    .login-box {
+        width: 95%;
+        padding: 36px 16px;
+    }
+    .login-box img {
+        width: 68px;
+    }
+    .login-box h2 {
+        font-size: 1.4rem;
+    }
+    .password-wrapper,
+    .login-box input[type="text"] {
+        width: 90%;
+    }
+    .password-wrapper input {
+        width: 100%;
+    }
+    .login-box button {
+        width: 80%;
+        font-size: 1rem;
+    }
+}

@@ -1,0 +1,409 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+        .page-hero h1 { font-size: 3.5rem; margin-bottom: 20px; }
+        .page-hero p { font-size: 1.3rem; max-width: 700px; margin: 0 auto; }
+        
+        .about-section {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 20px;
+        }
+        
+        .story-section {
+            background: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 60px;
+        }
+        
+        .story-section h2 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .story-content {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #555;
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+        
+        .value-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .value-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .value-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .stats-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 80px 20px;
+            margin: 60px 0;
+            border-radius: 20px;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .stat-item h3 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-item p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .team-section {
+            background: #f8f9fa;
+            padding: 80px 20px;
+            margin: 60px 0;
+            border-radius: 20px;
+        }
+        
+        .team-section h2 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .team-member {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .team-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        
+        .team-member h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .team-member p {
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .timeline {
+            max-width: 800px;
+            margin: 60px auto;
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .timeline-year {
+            flex: 0 0 100px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+        
+        .timeline-content h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .cta-section {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border-radius: 20px;
+            color: white;
+            margin-top: 60px;
+        }
+        
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .cta-section p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="page-hero">
+        <h1>About TechHub</h1>
+        <p>Bringing the future of technology to your doorstep since 2015</p>
+    </section>
+
+    <section class="about-section">
+        <div class="story-section">
+            <h2>Our Story</h2>
+            <div class="story-content">
+                <p>TechHub was founded in 2015 with a simple mission: to make cutting-edge technology accessible to everyone. What started as a small electronics store has grown into one of India's most trusted online destinations for premium tech products.</p>
+                
+                <p>We believe that technology should enhance lives, not complicate them. That's why we carefully curate every product in our catalog, ensuring you get only the best quality, latest features, and excellent value for money.</p>
+                
+                <p>Today, we serve millions of customers across India, delivering everything from smartphones and laptops to smart home devices and wearables. But despite our growth, our commitment remains the same: exceptional products, unbeatable prices, and customer service that goes above and beyond.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 60px 0;">
+            <h2 style="color: #667eea; font-size: 2.5rem; margin-bottom: 40px;">Our Core Values</h2>
+        </div>
+
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">🎯</div>
+                <h3>Customer First</h3>
+                <p>Your satisfaction is our top priority. We go the extra mile to ensure every interaction exceeds expectations.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">✨</div>
+                <h3>Quality Assured</h3>
+                <p>100% authentic products from authorized brands. Every item is verified for quality before it reaches you.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">💡</div>
+                <h3>Innovation</h3>
+                <p>We stay ahead of tech trends to bring you the latest innovations in electronics and gadgets.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">🤝</div>
+                <h3>Transparency</h3>
+                <p>Honest pricing, clear policies, and open communication. What you see is what you get—no hidden surprises.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">⚡</div>
+                <h3>Speed & Efficiency</h3>
+                <p>Fast shipping, quick responses, and streamlined processes. We respect your time as much as you do.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">🌍</div>
+                <h3>Sustainability</h3>
+                <p>Committed to eco-friendly practices, from packaging to partnerships with responsible brands.</p>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3>5M+</h3>
+                    <p>Happy Customers</p>
+                </div>
+                <div class="stat-item">
+                    <h3>10K+</h3>
+                    <p>Products</p>
+                </div>
+                <div class="stat-item">
+                    <h3>50+</h3>
+                    <p>Brands</p>
+                </div>
+                <div class="stat-item">
+                    <h3>100+</h3>
+                    <p>Cities Served</p>
+                </div>
+                <div class="stat-item">
+                    <h3>4.8⭐</h3>
+                    <p>Customer Rating</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 80px 0 40px;">
+            <h2 style="color: #667eea; font-size: 2.5rem;">Our Journey</h2>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">2015</div>
+                <div class="timeline-content">
+                    <h4>The Beginning</h4>
+                    <p>TechHub was founded with a vision to revolutionize tech retail in India. Started with a team of 5 passionate tech enthusiasts.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">2017</div>
+                <div class="timeline-content">
+                    <h4>Expansion</h4>
+                    <p>Reached 100,000 customers and expanded our product catalog to over 1,000 items across 20 categories.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">2019</div>
+                <div class="timeline-content">
+                    <h4>Going Mobile</h4>
+                    <p>Launched our mobile app, making tech shopping even more convenient. Achieved 1 million orders milestone.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">2021</div>
+                <div class="timeline-content">
+                    <h4>Pan-India Presence</h4>
+                    <p>Expanded delivery network to cover 100+ cities. Opened customer experience centers in major metros.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">2023</div>
+                <div class="timeline-content">
+                    <h4>Innovation Leaders</h4>
+                    <p>Introduced AR try-before-you-buy, AI-powered recommendations, and same-day delivery in select cities.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">2025</div>
+                <div class="timeline-content">
+                    <h4>Present Day</h4>
+                    <p>Serving 5M+ customers with 10,000+ products. Recognized as India's Most Trusted Tech Retailer.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="team-section">
+            <h2>Meet Our Leadership</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="team-avatar">👨‍💼</div>
+                    <h4>Rajesh Kumar</h4>
+                    <p style="color: #667eea; font-weight: 600;">Founder & CEO</p>
+                    <p>"Technology should empower, not intimidate. That's the TechHub way."</p>
+                </div>
+
+                <div class="team-member">
+                    <div class="team-avatar">👩‍💼</div>
+                    <h4>Priya Sharma</h4>
+                    <p style="color: #667eea; font-weight: 600;">Chief Technology Officer</p>
+                    <p>"Innovation is in our DNA. We're always one step ahead."</p>
+                </div>
+
+                <div class="team-member">
+                    <div class="team-avatar">👨‍💻</div>
+                    <h4>Amit Patel</h4>
+                    <p style="color: #667eea; font-weight: 600;">Head of Customer Experience</p>
+                    <p>"Every customer interaction is an opportunity to create a wow moment."</p>
+                </div>
+
+                <div class="team-member">
+                    <div class="team-avatar">👩‍💻</div>
+                    <h4>Sneha Reddy</h4>
+                    <p style="color: #667eea; font-weight: 600;">Head of Operations</p>
+                    <p>"Fast, reliable, efficient—that's how we deliver happiness."</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="story-section">
+            <h2>Why Choose TechHub?</h2>
+            <div class="story-content">
+                <ul style="line-height: 2; margin: 20px 0;">
+                    <li><strong>✅ 100% Authentic Products:</strong> Direct partnerships with authorized brands</li>
+                    <li><strong>💰 Best Price Guarantee:</strong> Find it cheaper? We'll match it!</li>
+                    <li><strong>🚚 Fast & Free Shipping:</strong> Free delivery on orders above ₹999</li>
+                    <li><strong>↩️ Easy Returns:</strong> 30-day money-back guarantee</li>
+                    <li><strong>🛡️ Secure Payments:</strong> Bank-grade encryption for your safety</li>
+                    <li><strong>24/7 Support:</strong> Round-the-clock customer service</li>
+                    <li><strong>🎁 Exclusive Deals:</strong> Special offers for loyal customers</li>
+                    <li><strong>⚡ Extended Warranty:</strong> Additional protection plans available</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h2>Join the TechHub Family</h2>
+            <p>Experience the future of tech shopping today. Join 5 million+ satisfied customers!</p>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <a href="{% url 'products' %}" class="cta-button" style="background: white; color: #43e97b;">Shop Now</a>
+                <a href="{% url 'contact' %}" class="cta-button" style="background: transparent; border: 2px solid white; color: white;">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

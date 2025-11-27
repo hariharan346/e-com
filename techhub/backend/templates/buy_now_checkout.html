@@ -1,0 +1,385 @@
+<!--buy_now_checkout.html-->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Checkout - TechHub</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="{% static 'images/techhub_logo.png' %}"
+    />
+    <meta
+      name="description"
+      content="Complete your order at TechHub - secure checkout process"
+    />
+    <link rel="stylesheet" href="{% static 'css/home.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/products.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/buy_now_checkout.css' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="nav-container">
+        <div class="logo">
+          <a href="{% url 'home' %}">TechHub</a>
+        </div>
+        <nav>
+          <ul class="nav-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'products' %}">Products</a></li>
+            <li><a href="{% url 'categories' %}">Categories</a></li>
+            <li><a href="{% url 'deals' %}">Deals</a></li>
+            <li><a href="{% url 'contact' %}">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <div class="nav-icons">
+            <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+              🛒
+            </a>
+            <div class="user-menu">
+              <span class="user-name">{{ user.username }}</span>
+              <div class="dropdown">
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'orders' %}">Orders</a>
+                <a href="{% url 'logout' %}">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="checkout-main">
+      <section class="checkout-hero">
+        <div class="container">
+          <h1 class="checkout-title" style="color:white;">🛒 Express Checkout</h1>
+          <p
+            style="
+              text-align: center;
+              color: #b0b0b0;
+              position: relative;
+              z-index: 2;
+            "
+          >
+            Complete your order securely
+          </p>
+        </div>
+      </section>
+      <div class="checkout-layout">
+        <div class="checkout-form">
+          <span class="buy-now-badge">⚡ Quick Buy</span>
+          <div id="errorContainer"></div>
+          
+          <!-- Saved Addresses Section -->
+          {% if user.addresses.exists %}
+          <div class="saved-addresses" style="background: rgba(0, 245, 255, 0.05); border: 1px solid rgba(0, 245, 255, 0.2); border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <div style="font-size: 1rem; font-weight: 600; color: #00f5ff;">📍 Select Saved Address</div>
+              <a href="{% url 'manage_addresses' %}" style="padding: 6px 12px; background: rgba(0, 245, 255, 0.2); color: #00f5ff; border: 1px solid rgba(0, 245, 255, 0.3); border-radius: 6px; font-size: 0.85rem; text-decoration: none; transition: all 0.3s ease;">Manage Addresses</a>
+            </div>
+            {% for address in user.addresses.all %}
+            <div
+              class="address-card"
+              style="background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 15px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s ease;"
+              data-address-id="{{ address.id }}"
+              data-fullname="{{ address.full_name }}"
+              data-email="{{ address.email }}"
+              data-phone="{{ address.phone }}"
+              data-address="{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}"
+              data-city="{{ address.city }}"
+              data-state="{{ address.state }}"
+              data-zip="{{ address.zip_code }}"
+              data-country="{{ address.country }}"
+            >
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <input
+                  type="radio"
+                  name="saved_address"
+                  value="{{ address.id }}"
+                  style="accent-color: #00f5ff;"
+                  {% if address.is_default %}checked{% endif %}
+                />
+                <span style="font-weight: 600; color: #ffffff;">{{ address.full_name }}</span>
+                {% if address.is_default %}
+                <span style="background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-left: auto;">Default</span>
+                {% endif %}
+              </div>
+              <div style="color: #b0b0b0; font-size: 0.85rem; line-height: 1.5; padding-left: 30px;">
+                {{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}<br />
+                {{ address.city }}, {{ address.state }} {{ address.zip_code }}<br />
+                Phone: {{ address.phone }} | Email: {{ address.email }}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="background: rgba(0, 245, 255, 0.05); border: 1px solid rgba(0, 245, 255, 0.2); border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <div style="font-size: 1rem; font-weight: 600; color: #00f5ff;">📍 No saved addresses</div>
+              <a href="{% url 'manage_addresses' %}" style="padding: 6px 12px; background: rgba(0, 245, 255, 0.2); color: #00f5ff; border: 1px solid rgba(0, 245, 255, 0.3); border-radius: 6px; font-size: 0.85rem; text-decoration: none;">+ Add New</a>
+            </div>
+            <p style="color: #b0b0b0; font-size: 0.9rem;">
+              Save an address for faster checkout in the future
+            </p>
+          </div>
+          {% endif %}
+          
+          <form
+            method="POST"
+            action="{% url 'place_buy_now_order' %}"
+            id="checkoutForm"
+          >
+            {% csrf_token %}
+            <input
+              type="hidden"
+              name="product_id"
+              value="{{ buy_now_item.product.id }}"
+            />
+            <input
+              type="hidden"
+              name="quantity"
+              value="{{ buy_now_item.quantity }}"
+            />
+
+            <div class="form-section">
+              <h3>👤 Contact Information</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="email">Email Address</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-input"
+                    placeholder="john@example.com"
+                    value="{{ user.email }}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="phone">Phone Number</label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    class="form-input"
+                    placeholder="+91 98765 43210"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h3>🚚 Shipping Address</h3>
+              <div class="form-group full-width">
+                <label class="form-label" for="shipping_address"
+                  >Street Address</label
+                >
+                <input
+                  type="text"
+                  id="shipping_address"
+                  name="shipping_address"
+                  class="form-input"
+                  placeholder="123 Main Street, Apt 4B"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="shipping_city">City</label>
+                  <input
+                    type="text"
+                    id="shipping_city"
+                    name="shipping_city"
+                    class="form-input"
+                    placeholder="New Delhi"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="shipping_state"
+                    >State/Province</label
+                  >
+                  <input
+                    type="text"
+                    id="shipping_state"
+                    name="shipping_state"
+                    class="form-input"
+                    placeholder="Delhi"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="shipping_zip"
+                    >ZIP/Postal Code</label
+                  >
+                  <input
+                    type="text"
+                    id="shipping_zip"
+                    name="shipping_zip"
+                    class="form-input"
+                    placeholder="110001"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="shipping_country"
+                    >Country</label
+                  >
+                  <input
+                    type="text"
+                    id="shipping_country"
+                    name="shipping_country"
+                    class="form-input"
+                    value="India"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h3>📝 Additional Notes (Optional)</h3>
+              <div class="form-group">
+                <textarea
+                  id="notes"
+                  name="notes"
+                  class="form-input"
+                  rows="3"
+                  placeholder="Any special instructions for your order..."
+                ></textarea>
+              </div>
+            </div>
+            <div class="form-section">
+              <h3>💳 Payment Method</h3>
+              <div class="payment-options">
+                <label class="payment-option selected">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    value="cod"
+                    checked
+                  />
+                  <div class="payment-option-content">
+                    <div class="payment-option-title">💵 Cash on Delivery</div>
+                    <div class="payment-option-desc">
+                      Pay when your order is delivered
+                    </div>
+                  </div>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="upi" />
+                  <div class="payment-option-content">
+                    <div class="payment-option-title">📱 UPI Payment</div>
+                    <div class="payment-option-desc">
+                      Pay via Google Pay, PhonePe, Paytm, or any UPI app
+                    </div>
+                  </div>
+                </label>
+              </div>
+              <div id="upiOptions" style="display: none; margin-top: 20px">
+                <input type="hidden" name="upi_provider" value="upi" />
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 25px; border-radius: 12px; border: 1px solid rgba(0, 245, 255, 0.2);">
+                  <h4
+                    style="
+                      color: #00f5ff;
+                      margin-bottom: 15px;
+                      text-align: center;
+                    "
+                  >
+                    Scan QR Code to Pay
+                  </h4>
+                  <div style="display: flex; justify-content: center; margin-bottom: 20px;" id="qrCodeWrapper">
+                    <div style="display: inline-block; padding: 10px; background: white; border-radius: 12px;">
+                      <img src="{% static 'images/frame.png' %}" alt="UPI QR Code" style="width: 250px; height: 250px; display: block;">
+                    </div>
+                  </div>
+                  <div style="background: rgba(0, 245, 255, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(0, 245, 255, 0.2); margin-bottom: 15px;">
+                    <p style="color: #e0e0e0; margin-bottom: 8px; font-size: 0.95rem;">1. Open your UPI app (Google Pay, PhonePe, Paytm, BHIM, etc.)</p>
+                    <p style="color: #e0e0e0; margin-bottom: 8px; font-size: 0.95rem;">2. Scan the QR code above</p>
+                    <p style="color: #e0e0e0; margin-bottom: 8px; font-size: 0.95rem;">
+                      3. Amount will be auto-filled:
+                      <strong style="color: #00f5ff" id="paymentAmount"
+                        >₹0.00</strong
+                      >
+                    </p>
+                    <p style="color: #e0e0e0; margin-bottom: 0; font-size: 0.95rem;">4. Complete the payment in your UPI app</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="checkout-button" id="placeOrderBtn">
+              🔒 Place Order Securely
+            </button>
+          </form>
+        </div>
+        <div class="order-summary">
+          <h3>📋 Order Summary</h3>
+          <div class="order-item">
+            <div class="order-item-image">
+              {% if buy_now_item.product.primary_image %}
+              <img
+                src="{{ buy_now_item.product.primary_image.image.url }}"
+                alt="{{ buy_now_item.product.name }}"
+              />
+              {% else %}
+              <div style="font-size: 2rem">📱</div>
+              {% endif %}
+            </div>
+            <div class="order-item-details">
+              <div class="order-item-name">{{ buy_now_item.product.name }}</div>
+              <div class="order-item-qty">
+                Quantity: {{ buy_now_item.quantity }}
+              </div>
+              <div class="order-item-price">
+                ₹{{ buy_now_item.total_price|floatformat:2 }}
+              </div>
+            </div>
+          </div>
+          <div class="order-totals">
+            <div class="order-total-row">
+              <span>Subtotal:</span>
+              <span id="subtotal">₹{{ cart_total_price|floatformat:2 }}</span>
+            </div>
+            <div class="order-total-row">
+              <span>Shipping:</span>
+              <span id="shipping">₹{{ shipping_cost|floatformat:2 }}</span>
+            </div>
+            <div class="order-total-row">
+              <span>Tax (18%):</span>
+              <span id="tax">₹{{ tax|floatformat:2 }}</span>
+            </div>
+            <div class="order-total-row final">
+              <span>Total:</span>
+              <span id="finalTotal">₹{{ final_total|floatformat:2 }}</span>
+            </div>
+          </div>
+          <div class="security-badge">🔒 Secure SSL Encryption</div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>TechHub</h3>
+          <p>Your premier destination for cutting-edge electronics.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container">
+          <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+    <script src="{% static 'js/home.js' %}"></script>
+    <script src="{% static 'js/buynow.js' %}"></script>
+  </body>
+</html>

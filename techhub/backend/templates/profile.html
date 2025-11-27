@@ -1,0 +1,768 @@
+{% load static %}
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Profile - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+        }
+
+        .profile-container {
+            max-width: 1400px;
+            margin: 80px auto 40px;
+            padding: 0 20px;
+        }
+
+        .profile-banner {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b69 50%, #0a0a0a 100%);
+            border-radius: 20px;
+            padding: 60px 40px 140px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: -80px;
+        }
+
+        .profile-banner::before {
+            content: '';
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(0,245,255,0.15) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+            top: -100%;
+            left: -100%;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .banner-title {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #00f5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .banner-subtitle {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+        }
+
+        .profile-main {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            position: relative;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 245, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        .avatar-section {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .avatar-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-placeholder {
+            font-size: 4rem;
+        }
+
+        .avatar-badge {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            border: 3px solid #1a1a1a;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .user-info h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .user-username {
+            color: #00f5ff;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            color: #999;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: rgba(0, 245, 255, 0.05);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: rgba(0, 245, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #b0b0b0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            padding: 14px 24px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 245, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(0, 245, 255, 0.3);
+        }
+
+        .content-area {
+            display: grid;
+            gap: 25px;
+        }
+
+        .section-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 40px rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 245, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #00f5ff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .view-all-link {
+            color: #00f5ff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .view-all-link:hover {
+            color: #ffffff;
+        }
+
+        .orders-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .order-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            background: rgba(0, 245, 255, 0.05);
+            border-color: rgba(0, 245, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .order-id {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #00f5ff;
+        }
+
+        .order-date {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-amount {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: #000;
+        }
+
+        .status-delivered {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+
+        .status-processing {
+            background: linear-gradient(135deg, #00bfff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: #fff;
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .wishlist-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .wishlist-card:hover {
+            border-color: rgba(0, 245, 255, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 245, 255, 0.2);
+        }
+
+        .wishlist-image {
+            width: 100%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .wishlist-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wishlist-info {
+            padding: 20px;
+        }
+
+        .wishlist-name {
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .wishlist-name a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .wishlist-name a:hover {
+            color: #00f5ff;
+        }
+
+        .wishlist-brand {
+            color: #999;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .wishlist-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #00f5ff;
+            margin-bottom: 15px;
+        }
+
+        .wishlist-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .wishlist-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-cart {
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .btn-add-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 245, 255, 0.4);
+        }
+
+        .btn-remove {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .btn-remove:hover {
+            background: rgba(255, 68, 68, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .empty-text {
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .profile-main {
+                grid-template-columns: 1fr;
+            }
+
+            .wishlist-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .banner-title {
+                font-size: 2rem;
+            }
+
+            .profile-banner {
+                padding: 40px 20px 120px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .order-top,
+            .order-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    <a href="{% url 'wishlist' %}" class="wishlist-icon">❤️</a>
+                    <a href="{% url 'cart' %}" class="cart-icon">🛒</a>
+                    <div class="user-menu">
+                        <span class="user-name">{{ user.username }}</span>
+                        <div class="dropdown">
+                            <a href="{% url 'profile' %}">Profile</a>
+                            <a href="{% url 'orders' %}">Orders</a>
+                            <a href="{% url 'logout' %}">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-container">
+        <div class="profile-banner">
+            <div class="banner-content">
+                <h1 class="banner-title">My Dashboard</h1>
+                <p class="banner-subtitle">Manage your account and track your orders</p>
+            </div>
+        </div>
+
+        <div class="profile-main">
+            <div class="profile-card">
+                <div class="avatar-section">
+                    <div class="profile-avatar">
+                        <div class="avatar-inner">
+                            <div class="avatar-placeholder">👤</div>
+                        </div>
+                    </div>
+                    <label class="avatar-badge" for="avatarUpload">📷</label>
+                    <input type="file" id="avatarUpload" style="display: none;" accept="image/*">
+                </div>
+
+                <div class="user-info">
+                    <h2>{{ user.get_full_name|default:user.username }}</h2>
+                    <div class="user-username">@{{ user.username }}</div>
+                    <div class="user-email">{{ user.email }}</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-number">{{ total_orders }}</span>
+                        <span class="stat-label">Orders</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">{{ wishlist_count }}</span>
+                        <span class="stat-label">Wishlist</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">{{ total_spent }}</span>
+                        <span class="stat-label">Spent</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">{{ member_since }}</span>
+                        <span class="stat-label">Member</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="{% url 'edit_profile' %}" class="action-btn btn-primary">✏️ Edit Profile</a>
+                    <a href="{% url 'change_password' %}" class="action-btn btn-secondary">🔐 Change Password</a>
+                    <a href="{% url 'account_settings' %}" class="action-btn btn-secondary">⚙️ Settings</a>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 class="section-title">📦 Recent Orders</h3>
+                        <a href="{% url 'orders' %}" class="view-all-link">View All →</a>
+                    </div>
+
+                    {% if recent_orders %}
+                    <div class="orders-list">
+                        {% for order in recent_orders %}
+                        <div class="order-card">
+                            <div class="order-top">
+                                <div class="order-id">#{{ order.order_number }}</div>
+                                <div class="order-date">{{ order.created_at|date:"M d, Y" }}</div>
+                            </div>
+                            <div class="order-bottom">
+                                <div class="order-amount">₹{{ order.total }}</div>
+                                <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">📦</div>
+                        <h3 class="empty-title">No Orders Yet</h3>
+                        <p class="empty-text">Start shopping to see your orders here!</p>
+                        <a href="{% url 'products' %}" class="action-btn btn-primary">Start Shopping</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 class="section-title">❤️ My Wishlist</h3>
+                        <a href="{% url 'wishlist' %}" class="view-all-link">View All →</a>
+                    </div>
+
+                    {% if wishlist_items %}
+                    <div class="wishlist-grid">
+                        {% for item in wishlist_items %}
+                        <div class="wishlist-card">
+                            <div class="wishlist-image">
+                                {% if item.product.primary_image %}
+                                <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}">
+                                {% else %}
+                                <div style="font-size: 3rem;">📱</div>
+                                {% endif %}
+                            </div>
+                            <div class="wishlist-info">
+                                <h4 class="wishlist-name">
+                                    <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                                </h4>
+                                <p class="wishlist-brand">{{ item.product.brand.name }}</p>
+                                <div class="wishlist-price">₹{{ item.product.price }}</div>
+                                <div class="wishlist-actions">
+                                    {% if item.product.is_in_stock %}
+                                    <button class="wishlist-btn btn-add-cart" onclick="addToCart({{ item.product.id }}, '{{ item.product.name|escapejs }}')">Add to Cart</button>
+                                    {% else %}
+                                    <button class="wishlist-btn btn-add-cart" disabled style="opacity: 0.5;">Out of Stock</button>
+                                    {% endif %}
+                                    <button class="wishlist-btn btn-remove" onclick="removeFromWishlist({{ item.product.id }})">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">❤️</div>
+                        <h3 class="empty-title">Wishlist is Empty</h3>
+                        <p class="empty-text">Add products you love to keep track of them!</p>
+                        <a href="{% url 'products' %}" class="action-btn btn-primary">Browse Products</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/home.js' %}"></script>
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+
+        async function addToCart(productId, productName) {
+            try {
+                const response = await fetch('/cart/add/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        quantity: 1
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Added to cart successfully!');
+                } else {
+                    alert('❌ ' + (data.error || 'Failed to add to cart'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ An error occurred');
+            }
+        }
+
+        async function removeFromWishlist(productId) {
+            if (!confirm('Remove this item from wishlist?')) return;
+
+            try {
+                const response = await fetch('/wishlist/toggle/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ product_id: productId })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('❌ ' + (data.error || 'Failed to remove'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ An error occurred');
+            }
+        }
+    </script>
+</body>
+</html>

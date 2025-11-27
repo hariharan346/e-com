@@ -1,0 +1,413 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .page-hero h1 { 
+            font-size: 3rem; 
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        .page-hero p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        .content-section { 
+            max-width: 900px; 
+            margin: 60px auto 100px; 
+            padding: 0 20px; 
+        }
+        .policy-section {
+            background: white;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .policy-section h2 {
+            color: #f5576c;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1.8rem;
+        }
+        .policy-section h3 {
+            color: #f093fb;
+            margin: 25px 0 15px 0;
+            font-size: 1.3rem;
+        }
+        .policy-section p, .policy-section li {
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        .policy-section ul {
+            margin: 15px 0;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .highlight strong {
+            color: #856404;
+        }
+        .last-updated {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 40px;
+            font-size: 0.95rem;
+        }
+        .final-notice {
+            text-align: center; 
+            margin-top: 40px; 
+            padding: 30px; 
+            background: #f8f9fa; 
+            border-radius: 10px;
+        }
+        .final-notice p {
+            margin: 0; 
+            color: #666;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            {% if wishlist_count %}
+                                <span class="wishlist-count">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="page-hero">
+        <h1>📜 Terms of Service</h1>
+        <p>Please read these terms carefully before using our services</p>
+    </section>
+
+    <!-- Content Section -->
+    <section class="content-section">
+        <div class="last-updated">
+            Last Updated: November 1, 2025
+        </div>
+
+        <div class="policy-section">
+            <h2>1. Acceptance of Terms</h2>
+            <p>By accessing and using TechHub's website and services, you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.</p>
+            <p>These terms apply to all users, including browsers, customers, merchants, and contributors.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>2. Use of Services</h2>
+            
+            <h3>2.1 Eligibility</h3>
+            <p>You must be at least 18 years old to use our services. By using TechHub, you represent that you meet this age requirement.</p>
+
+            <h3>2.2 Account Registration</h3>
+            <ul style="margin-left: 30px;">
+                <li>You must provide accurate and complete information</li>
+                <li>You are responsible for maintaining account security</li>
+                <li>You must not share your account credentials</li>
+                <li>You must notify us immediately of any unauthorized use</li>
+                <li>One person may not have multiple accounts</li>
+            </ul>
+
+            <h3>2.3 Prohibited Activities</h3>
+            <p>You agree NOT to:</p>
+            <ul style="margin-left: 30px;">
+                <li>Use the service for any illegal purpose</li>
+                <li>Violate any laws or regulations</li>
+                <li>Infringe on intellectual property rights</li>
+                <li>Transmit viruses or malicious code</li>
+                <li>Attempt to gain unauthorized access</li>
+                <li>Harass, abuse, or harm others</li>
+                <li>Impersonate any person or entity</li>
+                <li>Interfere with or disrupt the service</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>3. Products and Services</h2>
+            
+            <h3>3.1 Product Information</h3>
+            <p>We strive to provide accurate product descriptions, images, and prices. However:</p>
+            <ul style="margin-left: 30px;">
+                <li>Colors may vary slightly from images</li>
+                <li>We reserve the right to correct errors or inaccuracies</li>
+                <li>Product availability is subject to change</li>
+                <li>Specifications may be updated by manufacturers</li>
+            </ul>
+
+            <h3>3.2 Pricing</h3>
+            <ul style="margin-left: 30px;">
+                <li>All prices are in Indian Rupees (₹)</li>
+                <li>Prices are subject to change without notice</li>
+                <li>We reserve the right to cancel orders with pricing errors</li>
+                <li>Promotional prices have limited validity</li>
+            </ul>
+
+            <h3>3.3 Order Acceptance</h3>
+            <p>We reserve the right to refuse or cancel any order for reasons including:</p>
+            <ul style="margin-left: 30px;">
+                <li>Product unavailability</li>
+                <li>Pricing or product information errors</li>
+                <li>Suspected fraudulent activity</li>
+                <li>Violation of terms of service</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>4. Payment Terms</h2>
+            <ul style="margin-left: 30px;">
+                <li>Payment is required at the time of order placement (except COD)</li>
+                <li>We accept UPI, cards, net banking, and COD</li>
+                <li>All transactions are processed securely</li>
+                <li>You authorize us to charge your payment method</li>
+                <li>You are responsible for any transaction fees</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>⚠️ Important:</strong> Ensure your payment information is accurate. Incorrect details may delay or cancel your order.
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>5. Shipping and Delivery</h2>
+            <ul style="margin-left: 30px;">
+                <li>Delivery times are estimates and not guaranteed</li>
+                <li>Risk of loss passes to you upon delivery</li>
+                <li>You must inspect products upon delivery</li>
+                <li>We are not liable for delays caused by couriers</li>
+                <li>Shipping charges are non-refundable (unless product is defective)</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>6. Returns and Refunds</h2>
+            <p>Please refer to our <a href="{% url 'returns' %}" style="color: #f5576c; text-decoration: underline;">Returns & Refund Policy</a> for detailed information.</p>
+            <p><strong>Key Points:</strong></p>
+            <ul style="margin-left: 30px;">
+                <li>30-day return window for most products</li>
+                <li>Products must be in original condition</li>
+                <li>Refunds processed within 5-7 business days</li>
+                <li>Some items are non-returnable</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>7. Intellectual Property</h2>
+            <p>All content on TechHub, including text, graphics, logos, images, and software, is our property or our licensors' property and is protected by copyright and trademark laws.</p>
+            
+            <h3>You May Not:</h3>
+            <ul style="margin-left: 30px;">
+                <li>Reproduce or duplicate our content</li>
+                <li>Use our trademarks without permission</li>
+                <li>Create derivative works</li>
+                <li>Scrape or extract data from our website</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>8. User-Generated Content</h2>
+            <p>By submitting reviews, comments, or other content:</p>
+            <ul style="margin-left: 30px;">
+                <li>You grant us a non-exclusive license to use your content</li>
+                <li>You confirm you own the rights to the content</li>
+                <li>You agree your content doesn't violate any laws</li>
+                <li>We may moderate, edit, or remove content at our discretion</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>9. Limitation of Liability</h2>
+            <p>To the fullest extent permitted by law:</p>
+            <ul style="margin-left: 30px;">
+                <li>We are not liable for indirect, incidental, or consequential damages</li>
+                <li>Our liability is limited to the amount you paid for the product</li>
+                <li>We don't guarantee uninterrupted or error-free service</li>
+                <li>We're not responsible for third-party products or services</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Disclaimer:</strong> Products are provided "as is" without warranties of any kind, express or implied.
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>10. Indemnification</h2>
+            <p>You agree to indemnify and hold TechHub harmless from any claims, damages, or expenses arising from:</p>
+            <ul style="margin-left: 30px;">
+                <li>Your violation of these terms</li>
+                <li>Your violation of any rights of others</li>
+                <li>Your use of our products or services</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>11. Warranty Disclaimer</h2>
+            <p>Products are covered by manufacturer's warranty as specified. TechHub acts as a facilitator for warranty claims but is not responsible for:</p>
+            <ul style="margin-left: 30px;">
+                <li>Manufacturer warranty terms and conditions</li>
+                <li>Warranty claim processing times</li>
+                <li>Denial of warranty claims by manufacturers</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>12. Modifications to Service</h2>
+            <p>We reserve the right to:</p>
+            <ul style="margin-left: 30px;">
+                <li>Modify or discontinue services at any time</li>
+                <li>Change prices without notice</li>
+                <li>Update these terms of service</li>
+                <li>Suspend or terminate accounts for violations</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>13. Governing Law</h2>
+            <p>These terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in [Your City], India.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>14. Dispute Resolution</h2>
+            <p>In case of disputes:</p>
+            <ul style="margin-left: 30px;">
+                <li>Contact our customer support first to resolve amicably</li>
+                <li>If unresolved, disputes may be escalated to mediation</li>
+                <li>Legal action should be a last resort</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>15. Severability</h2>
+            <p>If any provision of these terms is found to be unenforceable, the remaining provisions shall continue in full force and effect.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>16. Contact Information</h2>
+            <p>For questions about these Terms of Service:</p>
+            <ul style="margin-left: 30px; list-style: none;">
+                <li>📧 Email: legal@techhub.com</li>
+                <li>📞 Phone: 1-800-TECHHUB</li>
+                <li>📍 Address: 123 Tech Street, Silicon Valley, India</li>
+            </ul>
+        </div>
+
+        <div class="final-notice">
+            <p><strong>By using TechHub, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.</strong></p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and technology. We bring you the future, today.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">📘</a>
+                    <a href="#" aria-label="Twitter">🐦</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="LinkedIn">💼</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Special Deals</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="{% url 'support' %}">Support Center</a></li>
+                    <li><a href="{% url 'shipping_info' %}">Shipping Info</a></li>
+                    <li><a href="{% url 'returns' %}">Returns</a></li>
+                    <li><a href="{% url 'warranty' %}">Warranty</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms_of_service' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'cookie_policy' %}">Cookie Policy</a></li>
+                    <li><a href="{% url 'refund_policy' %}">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved. | Designed for the future of retail.</p>
+                <div class="payment-methods">
+                    <span>We Accept:</span>
+                    <span class="payment-icon">💳</span>
+                    <span class="payment-icon">🏦</span>
+                    <span class="payment-icon">📱</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

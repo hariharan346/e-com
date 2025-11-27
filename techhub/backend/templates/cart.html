@@ -1,0 +1,198 @@
+{% load static %}
+{% load currency_filters %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Shopping Cart - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <meta name="description" content="Review your cart items and proceed to checkout at TechHub">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    <link rel="stylesheet" href="{% static 'css/cart.css' %}">
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+        const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+    </script>
+    
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            <span class="wishlist-count">0</span>
+                        </a>
+                    {% endif %}
+                    <div class="cart-icon active" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items }}</span>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="cart-main">
+        <div class="container">
+            <div class="cart-header">
+                <h1>Your Shopping Cart</h1>
+                {% if cart.items.exists %}
+                <button onclick="removeAllItems()" class="remove-all-btn">Remove All</button>
+                {% endif %}
+            </div>
+
+            {% if cart.items.exists %}
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Details</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Remove</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr data-item-id="{{ item.id }}">
+                        <td class="product-image-cell">
+                            {% if item.product.images.exists %}
+                                <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                                <div class="placeholder-image">📦</div>
+                            {% endif %}
+                        </td>
+                        <td class="product-info-cell">
+                            <h3>{{ item.product.name }}</h3>
+                            <p>Brand: {{ item.product.brand.name }}</p>
+                            <p>SKU: {{ item.product.sku }}</p>
+                        </td>
+                        <td class="product-price-cell">
+                            {{ item.unit_price|inr_currency }}
+                        </td>
+                        <td class="product-quantity-cell">
+                            <input 
+                                type="number" 
+                                class="quantity-input" 
+                                data-item-id="{{ item.id }}"
+                                data-max="{{ item.product.stock_quantity }}"
+                                value="{{ item.quantity }}" 
+                                min="1" 
+                                max="{{ item.product.stock_quantity }}">
+                        </td>
+                        <td class="product-total-cell" data-item-total="{{ item.id }}">
+                            {{ item.total_price|inr_currency }}
+                        </td>
+                        <td class="product-remove-cell">
+                            <button 
+                                type="button" 
+                                onclick="removeCartItem({{ item.id }})" 
+                                title="Remove">✕</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <h2>Order Summary</h2>
+                <p>Subtotal: <span id="cartTotalDisplay">{{ cart.total_price|inr_currency }}</span></p>
+                <p>Shipping: {% if cart.shipping_cost %}{{ cart.shipping_cost|inr_currency }}{% else %}Free{% endif %}</p>
+                {% if cart.discount %}
+                <p>Discount: -{{ cart.discount|inr_currency }}</p>
+                {% endif %}
+                <h3>Total: <span id="finalTotalDisplay">{{ cart.total_price|inr_currency }}</span></h3>
+                <a href="{% url 'checkout' %}" class="checkout-button">Proceed to Checkout</a>
+            </div>
+            {% else %}
+            <div class="empty-cart">
+                <p>Your cart is currently empty.</p>
+                <a href="{% url 'products' %}" class="continue-shopping-button">Continue Shopping</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Warning</h3>
+                <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Do you want to remove all items from your cart?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeConfirmModal()">No</button>
+                <button class="btn-confirm" onclick="confirmRemoveAll()">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/home.js' %}"></script>
+    <script src="{% static 'js/cart.js' %}"></script>
+</body>
+</html>

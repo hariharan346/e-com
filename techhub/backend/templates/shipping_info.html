@@ -1,0 +1,340 @@
+<!-- ============================================ -->
+<!-- FILE 1: shipping_info.html -->
+<!-- ============================================ -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Information - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .page-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .content-section {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        .info-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .info-card h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .shipping-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        .shipping-option {
+            border: 2px solid #e0e0e0;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .shipping-option:hover {
+            border-color: #4facfe;
+            transform: translateY(-5px);
+        }
+        .shipping-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        .price-tag {
+            font-size: 1.5rem;
+            color: #4facfe;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+            margin: 30px 0;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 30px;
+        }
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4facfe;
+        }
+        .timeline-item:after {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 25px;
+            width: 2px;
+            height: calc(100% - 25px);
+            background: #e0e0e0;
+        }
+        .timeline-item:last-child:after {
+            display: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            {% if wishlist_count %}
+                                <span class="wishlist-count">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="page-hero">
+        <h1>🚚 Shipping Information</h1>
+        <p>Fast, reliable delivery to your doorstep</p>
+    </section>
+
+    <section class="content-section">
+        <div class="info-card">
+            <h2>📦 Shipping Options</h2>
+            <p>Choose the delivery speed that works best for you:</p>
+            
+            <div class="shipping-options">
+                <div class="shipping-option">
+                    <div class="shipping-icon">🚛</div>
+                    <h3>Standard Shipping</h3>
+                    <div class="price-tag">₹50</div>
+                    <p><strong>3-5 Business Days</strong></p>
+                    <p style="color: #666; font-size: 0.9rem;">Perfect for regular orders</p>
+                </div>
+
+                <div class="shipping-option">
+                    <div class="shipping-icon">⚡</div>
+                    <h3>Express Shipping</h3>
+                    <div class="price-tag">₹150</div>
+                    <p><strong>1-2 Business Days</strong></p>
+                    <p style="color: #666; font-size: 0.9rem;">For urgent deliveries</p>
+                </div>
+
+                <div class="shipping-option">
+                    <div class="shipping-icon">🎁</div>
+                    <h3>Free Shipping</h3>
+                    <div class="price-tag">FREE</div>
+                    <p><strong>On orders above ₹999</strong></p>
+                    <p style="color: #666; font-size: 0.9rem;">Save on shipping costs!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>📍 Delivery Locations</h2>
+            <p>We deliver to all major cities and towns across India:</p>
+            <ul style="columns: 2; margin: 20px 0;">
+                <li>✅ All Metro Cities</li>
+                <li>✅ Tier 1 & 2 Cities</li>
+                <li>✅ Rural Areas (Selected)</li>
+                <li>✅ PIN Code Serviceability Check</li>
+            </ul>
+            <p><strong>Note:</strong> Delivery times may vary for remote locations.</p>
+        </div>
+
+        <div class="info-card">
+            <h2>📋 Order Processing Timeline</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4>Order Placed</h4>
+                    <p>You receive order confirmation via email and SMS</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Order Processing (1-2 hours)</h4>
+                    <p>We verify payment and prepare your items for shipment</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Order Packed (2-4 hours)</h4>
+                    <p>Items are carefully packed with protective materials</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Shipped</h4>
+                    <p>Order is handed to courier partner with tracking number</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Out for Delivery</h4>
+                    <p>Package is on its way to your address</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Delivered</h4>
+                    <p>Your order has arrived! Enjoy your new tech!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>💰 Shipping Charges</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Value</th>
+                        <th>Standard Shipping</th>
+                        <th>Express Shipping</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Below ₹999</td>
+                        <td>₹50</td>
+                        <td>₹150</td>
+                    </tr>
+                    <tr>
+                        <td>₹999 - ₹4,999</td>
+                        <td><strong style="color: #27ae60;">FREE</strong></td>
+                        <td>₹150</td>
+                    </tr>
+                    <tr>
+                        <td>Above ₹5,000</td>
+                        <td><strong style="color: #27ae60;">FREE</strong></td>
+                        <td><strong style="color: #27ae60;">FREE</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-card">
+            <h2>📦 Package Tracking</h2>
+            <p>Track your order in real-time:</p>
+            <ul style="margin: 20px 0;">
+                <li>✅ Receive tracking number via email & SMS</li>
+                <li>✅ Track on our website or app</li>
+                <li>✅ Real-time location updates</li>
+                <li>✅ Estimated delivery date & time</li>
+                <li>✅ SMS alerts at every milestone</li>
+            </ul>
+            <a href="{% url 'orders' %}" class="cta-button">Track Your Order</a>
+        </div>
+
+        <div class="info-card">
+            <h2>❓ Shipping FAQs</h2>
+            
+            <div style="margin: 20px 0;">
+                <h4 style="color: #4facfe;">Q: Can I change my delivery address after placing an order?</h4>
+                <p>A: Yes, if the order hasn't been shipped yet. Contact support immediately.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h4 style="color: #4facfe;">Q: What if I'm not available during delivery?</h4>
+                <p>A: Our courier partner will make 2-3 delivery attempts and hold the package at the local office for pickup.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h4 style="color: #4facfe;">Q: Do you deliver on weekends?</h4>
+                <p>A: Yes! We deliver 7 days a week including weekends and most holidays.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h4 style="color: #4facfe;">Q: Is there cash on delivery (COD) available?</h4>
+                <p>A: Yes, COD is available for orders below ₹25,000. Additional charges may apply.</p>
+            </div>
+        </div>
+
+        <div class="info-card" style="background: #f8f9fa;">
+            <h2>📞 Need Help?</h2>
+            <p>For shipping inquiries, contact our support team:</p>
+            <p>📧 Email: shipping@techhub.com</p>
+            <p>📞 Phone: 1-800-TECHHUB</p>
+            <p>💬 Live Chat: Available on our website</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and technology.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

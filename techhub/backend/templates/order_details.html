@@ -1,0 +1,549 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Order Details - TechHub</title>
+    
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            background-color: #0a0a0a !important;
+            background: #0a0a0a !important;
+            color: #e0e0e0 !important;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .details-container {
+            padding: 80px 20px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #0a0a0a;
+        }
+
+        .details-header {
+            margin-bottom: 40px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #00f5ff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .back-button:hover {
+            background: rgba(0, 245, 255, 0.1);
+            border-color: rgba(0, 245, 255, 0.5);
+            transform: translateX(-5px);
+        }
+
+        .track-order-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #9d4edd 0%, #7b2cbf 100%);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(157, 78, 221, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .track-order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(157, 78, 221, 0.5);
+        }
+
+        .details-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .order-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .order-status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: #000;
+        }
+
+        .status-confirmed {
+            background: linear-gradient(135deg, #00bfff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .status-processing {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+        }
+
+        .status-packed {
+            background: linear-gradient(135deg, #9d4edd 0%, #7b2cbf 100%);
+            color: #fff;
+        }
+
+        .status-shipped {
+            background: linear-gradient(135deg, #7b2cbf 0%, #5a189a 100%);
+            color: #fff;
+        }
+
+        .status-out_for_delivery {
+            background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+            color: #fff;
+        }
+
+        .status-delivered {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: #fff;
+        }
+
+        .status-returned {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+        }
+
+        .order-date {
+            color: #999;
+            font-size: 0.95rem;
+        }
+
+        .tracking-quick-info {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.1) 0%, rgba(123, 44, 191, 0.1) 100%);
+            border: 2px solid rgba(157, 78, 221, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .tracking-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .tracking-label {
+            color: #999;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tracking-value {
+            color: #e0e0e0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .details-grid {
+            display: grid;
+            gap: 25px;
+        }
+
+        .details-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #00f5ff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            border-radius: 2px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-label {
+            color: #999;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .address-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            line-height: 1.8;
+            color: #e0e0e0;
+        }
+
+        .order-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .order-item:hover {
+            background: rgba(0, 245, 255, 0.05);
+            border-color: rgba(0, 245, 255, 0.2);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .item-details {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .item-price {
+            text-align: right;
+        }
+
+        .item-unit-price {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+
+        .item-total-price {
+            font-weight: 700;
+            color: #00f5ff;
+            font-size: 1.1rem;
+        }
+
+        .order-summary {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: #b0b0b0;
+            font-size: 1rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #00f5ff;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(0, 245, 255, 0.3);
+        }
+
+        .payment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            border-radius: 8px;
+            color: #00f5ff;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .details-container {
+                padding: 60px 15px 40px;
+            }
+
+            .details-title {
+                font-size: 2rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .track-order-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tracking-quick-info {
+                grid-template-columns: 1fr;
+            }
+
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .item-price {
+                text-align: left;
+                width: 100%;
+            }
+
+            .details-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="details-container">
+        <div class="details-header">
+            <div class="header-top">
+                <a href="{% url 'orders' %}" class="back-button">
+                    Back to Orders
+                </a>
+                
+                <a href="{% url 'track_order' order.id %}" class="track-order-btn">
+                    Track Order
+                </a>
+            </div>
+            
+            <h1 class="details-title">Order #{{ order.order_number }}</h1>
+            
+            <div class="order-meta">
+                <span class="order-status-badge status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+                <span class="order-date">
+                    Placed on {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"g:i A" }}
+                </span>
+            </div>
+
+            {% if order.tracking_number or order.carrier or order.estimated_delivery_date %}
+            <div class="tracking-quick-info">
+                {% if order.tracking_number %}
+                <div class="tracking-item">
+                    <span class="tracking-label">Tracking Number</span>
+                    <span class="tracking-value">{{ order.tracking_number }}</span>
+                </div>
+                {% endif %}
+                
+                {% if order.carrier %}
+                <div class="tracking-item">
+                    <span class="tracking-label">Carrier</span>
+                    <span class="tracking-value">{{ order.carrier }}</span>
+                </div>
+                {% endif %}
+                
+                {% if order.estimated_delivery_date %}
+                <div class="tracking-item">
+                    <span class="tracking-label">Estimated Delivery</span>
+                    <span class="tracking-value">{{ order.estimated_delivery_date|date:"M d, Y" }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="details-grid">
+            <div class="details-card">
+                <h2 class="card-title">Customer Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Full Name</span>
+                        <span class="info-value">{{ order.user.get_full_name|default:order.user.username }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ order.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value">{{ order.phone }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Order ID</span>
+                        <span class="info-value">#{{ order.order_number }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-card">
+                <h2 class="card-title">Shipping Address</h2>
+                <div class="address-block">
+                    <div>{{ order.shipping_address }}</div>
+                    <div>{{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_zip }}</div>
+                    <div>{{ order.shipping_country }}</div>
+                </div>
+            </div>
+
+            <div class="details-card">
+                <h2 class="card-title">Payment Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Payment Method</span>
+                        <div style="margin-top: 10px;">
+                            <span class="payment-badge">
+                                {{ order.get_payment_method_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Payment Status</span>
+                        <span class="info-value">{{ order.get_payment_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-card">
+                <h2 class="card-title">Order Items</h2>
+                <div class="order-items-list">
+                    {% for item in order.items.all %}
+                    <div class="order-item">
+                        <div class="item-info">
+                            <div class="item-name">{{ item.product.name }}</div>
+                            <div class="item-details">Quantity: {{ item.quantity }} × ₹{{ item.price }}</div>
+                        </div>
+                        <div class="item-price">
+                            <div class="item-unit-price">Unit: ₹{{ item.price }}</div>
+                            <div class="item-total-price">₹{{ item.total_price }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>₹{{ order.subtotal }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span>₹{{ order.shipping_cost }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax:</span>
+                        <span>₹{{ order.tax }}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span>₹{{ order.total }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if order.notes %}
+            <div class="details-card">
+                <h2 class="card-title">Order Notes</h2>
+                <div class="address-block">
+                    {{ order.notes }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script src="{% static 'js/home.js' %}"></script>
+</body>
+</html>

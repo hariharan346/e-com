@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Center - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .support-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .support-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .support-content {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        .support-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .support-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .support-card:hover {
+            transform: translateY(-5px);
+        }
+        .support-card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .support-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .contact-section {
+            background: #f8f9fa;
+            padding: 60px 20px;
+            margin-top: 60px;
+        }
+        .contact-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 40px auto 0;
+        }
+        .contact-method {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .faq-section {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        .faq-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .faq-question {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="support-hero">
+        <h1>🛟 Support Center</h1>
+        <p>We're here to help! Get answers to your questions 24/7</p>
+    </section>
+
+    <section class="support-content">
+        <h2 style="text-align: center; margin-bottom: 40px;">How Can We Help You?</h2>
+        
+        <div class="support-grid">
+            <div class="support-card">
+                <div class="support-card-icon">📦</div>
+                <h3>Track Your Order</h3>
+                <p>Check the status of your order in real-time and get delivery updates.</p>
+                <a href="{% url 'orders' %}" class="cta-button">Track Order</a>
+            </div>
+
+            <div class="support-card">
+                <div class="support-card-icon">↩️</div>
+                <h3>Returns & Refunds</h3>
+                <p>Easy returns within 30 days. Get full refunds on eligible products.</p>
+                <a href="{% url 'returns' %}" class="cta-button">Return Policy</a>
+            </div>
+
+            <div class="support-card">
+                <div class="support-card-icon">🔧</div>
+                <h3>Technical Support</h3>
+                <p>Get help with product setup, troubleshooting, and technical issues.</p>
+                <a href="{% url 'contact' %}" class="cta-button">Contact Support</a>
+            </div>
+
+            <div class="support-card">
+                <div class="support-card-icon">💳</div>
+                <h3>Payment Issues</h3>
+                <p>Questions about payments, refunds, or billing? We've got you covered.</p>
+                <a href="{% url 'contact' %}" class="cta-button">Get Help</a>
+            </div>
+
+            <div class="support-card">
+                <div class="support-card-icon">🛡️</div>
+                <h3>Warranty Information</h3>
+                <p>Learn about product warranties and extended protection plans.</p>
+                <a href="{% url 'warranty' %}" class="cta-button">View Warranty</a>
+            </div>
+
+            <div class="support-card">
+                <div class="support-card-icon">❓</div>
+                <h3>FAQs</h3>
+                <p>Find quick answers to the most commonly asked questions.</p>
+                <a href="{% url 'faq' %}" class="cta-button">Browse FAQs</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section">
+        <h2 style="text-align: center; margin-bottom: 20px;">Contact Us</h2>
+        <p style="text-align: center; color: #666;">Choose your preferred way to reach us</p>
+        
+        <div class="contact-methods">
+            <div class="contact-method">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📧</div>
+                <h3>Email Support</h3>
+                <p>support@techhub.com</p>
+                <p style="font-size: 0.9rem; color: #666;">Response within 24 hours</p>
+            </div>
+
+            <div class="contact-method">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📞</div>
+                <h3>Phone Support</h3>
+                <p>1-800-TECHHUB</p>
+                <p style="font-size: 0.9rem; color: #666;">Mon-Fri: 9AM - 6PM</p>
+            </div>
+
+            <div class="contact-method">
+                <div style="font-size: 3rem; margin-bottom: 15px;">💬</div>
+                <h3>Live Chat</h3>
+                <p>Chat with us now</p>
+                <p style="font-size: 0.9rem; color: #666;">Average wait: 2 minutes</p>
+            </div>
+
+            <div class="contact-method">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📍</div>
+                <h3>Visit Us</h3>
+                <p>123 Tech Street, Silicon Valley</p>
+                <p style="font-size: 0.9rem; color: #666;">Mon-Sat: 10AM - 8PM</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <h2 style="text-align: center; margin-bottom: 40px;">Quick Answers</h2>
+        
+        <div class="faq-item">
+            <div class="faq-question">How long does shipping take?</div>
+            <p>Standard shipping takes 3-5 business days. Express shipping is 1-2 business days.</p>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">What is your return policy?</div>
+            <p>We offer a 30-day money-back guarantee on all products. Items must be in original condition.</p>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">Do you offer international shipping?</div>
+            <p>Yes! We ship to over 50 countries worldwide. Shipping costs vary by location.</p>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I track my order?</div>
+            <p>Log in to your account and visit the Orders page to track your shipment in real-time.</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About TechHub</h3>
+                <p>Your trusted destination for premium electronics and gadgets.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Account</h3>
+                <ul>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'profile' %}">My Account</a></li>
+                        <li><a href="{% url 'orders' %}">Order History</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms_of_service' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'refund_policy' %}">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

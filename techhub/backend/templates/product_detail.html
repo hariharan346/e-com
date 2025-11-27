@@ -1,0 +1,595 @@
+{% load static %}
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ product.name }} - TechHub</title>
+    <meta name="description" content="{{ product.short_description|default:product.name }}">
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    <link rel="stylesheet" href="{% static 'css/product_detail.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            {% if wishlist_count %}
+                                <span class="wishlist-count">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Product Detail -->
+    <main class="product-detail-container">
+        <div class="product-detail-grid">
+            <!-- Product Images -->
+            <div class="product-images">
+                <div class="main-image" id="mainImage">
+                    {% if product.images.all %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" id="mainImageImg">
+                    {% else %}
+                        <div class="placeholder-icon">📱</div>
+                    {% endif %}
+                </div>
+
+                {% if product.images.all|length > 1 %}
+                <div class="thumbnail-images">
+                    {% for image in product.images.all %}
+                    <div class="thumbnail {% if forloop.first %}active{% endif %}" onclick="changeImage('{{ image.image.url }}', this)">
+                        <img src="{{ image.image.url }}" alt="{{ product.name }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-info-section">
+                {% if product.is_on_sale %}
+                    <span class="product-badge">SALE -{{ product.discount_percentage }}%</span>
+                {% endif %}
+
+                <h1 class="product-title">{{ product.name }}</h1>
+                <p class="product-brand">by {{ product.brand.name }}</p>
+
+                <div class="product-rating">
+                    <span class="stars">⭐⭐⭐⭐⭐</span>
+                    <span class="rating-text">(4.5) 128 reviews</span>
+                </div>
+
+                <!-- Price Section -->
+                <div class="product-price-section">
+                    <div class="current-price">{{ product.price|inr_currency }}</div>
+                    {% if product.original_price %}
+                        <div>
+                            <span class="original-price">{{ product.original_price|inr_currency }}</span>
+                            <span class="savings">Save {{ product.discount_percentage }}%</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Stock Status -->
+                <div class="stock-status {% if product.is_in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                    {% if product.is_in_stock %}
+                        ✅ In Stock ({{ product.stock_quantity }} available)
+                    {% else %}
+                        ❌ Out of Stock
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="product-description">
+                    <h3>Product Description</h3>
+                    <p>{{ product.description|default:"High-quality electronics designed for your lifestyle. Experience premium features and exceptional performance." }}</p>
+                </div>
+
+                <!-- Product Actions -->
+                <div class="product-actions">
+                    {% if product.is_in_stock %}
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="decreaseQuantity()">-</button>
+                        <input type="number" id="quantity" class="quantity-input" value="1" min="1" max="{{ product.stock_quantity }}" readonly>
+                        <button class="quantity-btn" onclick="increaseQuantity()">+</button>
+                    </div>
+                    <button class="btn-primary" onclick="addToCartFromDetail()">
+                        Add to Cart
+                    </button>
+                    <button class="btn-order-now" onclick="showOrderConfirmation()">
+                        Order Now
+                    </button>
+                    {% else %}
+                    <button class="btn-primary" disabled>
+                        Out of Stock
+                    </button>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <button class="btn-wishlist {% if in_wishlist %}active{% endif %}" id="wishlistBtn" onclick="toggleWishlistDetail()">
+                        <span id="wishlistIcon">{% if in_wishlist %}❤️{% else %}🤍{% endif %}</span>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- Specifications -->
+                {% if product.specifications.all %}
+                <div class="product-specifications">
+                    <h3>Specifications</h3>
+                    <ul class="spec-list">
+                        {% for spec in product.specifications.all %}
+                        <li>
+                            <span class="spec-label">{{ spec.name }}</span>
+                            <span class="spec-value">{{ spec.value }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        {% if related_products %}
+        <section class="related-products-section">
+            <h2 class="section-title">You May Also Like</h2>
+            <div class="products-grid">
+                {% for item in related_products %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <a href="{{ item.get_absolute_url }}">
+                            {% if item.images.all %}
+                                <img src="{{ item.images.first.image.url }}" alt="{{ item.name }}">
+                            {% else %}
+                                <div class="placeholder-icon">📱</div>
+                            {% endif %}
+                        </a>
+                        {% if item.is_on_sale %}
+                            <span class="sale-badge">-{{ item.discount_percentage }}%</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+                        <p class="product-brand">{{ item.brand.name }}</p>
+                        <div class="product-pricing">
+                            <span class="product-price">{{ item.price|inr_currency }}</span>
+                            {% if item.original_price %}
+                                <span class="original-price">{{ item.original_price|inr_currency }}</span>
+                            {% endif %}
+                        </div>
+                        {% if item.is_in_stock %}
+                        <button class="add-to-cart" onclick="addToCart({{ item.id }}, '{{ item.name|escapejs }}')">
+                            Add to Cart
+                        </button>
+                        {% else %}
+                        <button class="add-to-cart" disabled>Out of Stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Same Brand Products -->
+        {% if same_brand_products %}
+        <section class="related-products-section" style="background: white;">
+            <h2 class="section-title">More from {{ product.brand.name }}</h2>
+            <div class="products-grid">
+                {% for item in same_brand_products %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <a href="{{ item.get_absolute_url }}">
+                            {% if item.images.all %}
+                                <img src="{{ item.images.first.image.url }}" alt="{{ item.name }}">
+                            {% else %}
+                                <div class="placeholder-icon">📱</div>
+                            {% endif %}
+                        </a>
+                    </div>
+                    <div class="product-info">
+                        <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+                        <div class="product-pricing">
+                            <span class="product-price">{{ item.price|inr_currency }}</span>
+                        </div>
+                        {% if item.is_in_stock %}
+                        <button class="add-to-cart" onclick="addToCart({{ item.id }}, '{{ item.name|escapejs }}')">
+                            Add to Cart
+                        </button>
+                        {% else %}
+                        <button class="add-to-cart" disabled>Out of Stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- On Sale Products -->
+        {% if on_sale %}
+        <section class="related-products-section">
+            <h2 class="section-title">Hot Deals</h2>
+            <div class="products-grid">
+                {% for item in on_sale %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <a href="{{ item.get_absolute_url }}">
+                            {% if item.images.all %}
+                                <img src="{{ item.images.first.image.url }}" alt="{{ item.name }}">
+                            {% else %}
+                                <div class="placeholder-icon">📱</div>
+                            {% endif %}
+                        </a>
+                        <span class="sale-badge">-{{ item.discount_percentage }}%</span>
+                    </div>
+                    <div class="product-info">
+                        <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+                        <p class="product-brand">{{ item.brand.name }}</p>
+                        <div class="product-pricing">
+                            <span class="product-price">{{ item.price|inr_currency }}</span>
+                            <span class="original-price">{{ item.original_price|inr_currency }}</span>
+                        </div>
+                        {% if item.is_in_stock %}
+                        <button class="add-to-cart" onclick="addToCart({{ item.id }}, '{{ item.name|escapejs }}')">
+                            Add to Cart
+                        </button>
+                        {% else %}
+                        <button class="add-to-cart" disabled>Out of Stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About TechHub</h3>
+                <p>Your trusted destination for premium electronics and gadgets.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Account</h3>
+                <ul>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'profile' %}">My Account</a></li>
+                        <li><a href="{% url 'orders' %}">Order History</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms_of_service' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'refund_policy' %}">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Order Confirmation Modal -->
+    <div id="orderConfirmationModal" class="order-modal">
+        <div class="order-modal-content">
+            <div class="order-modal-header">
+                <h3>Confirm Your Order</h3>
+                <button class="close-modal" onclick="closeOrderConfirmation()">&times;</button>
+            </div>
+            <div class="order-modal-body">
+                <div class="order-product-info">
+                    <div class="order-product-image">
+                        {% if product.images.all %}
+                            <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="placeholder-icon">📱</div>
+                        {% endif %}
+                    </div>
+                    <div class="order-product-details">
+                        <h4>{{ product.name }}</h4>
+                        <p class="order-brand">{{ product.brand.name }}</p>
+                        <p class="order-price">{{ product.price|inr_currency }}</p>
+                        <p class="order-quantity">Quantity: <span id="orderQuantity">1</span></p>
+                    </div>
+                </div>
+                <div class="order-total">
+                    <span>Total Amount:</span>
+                    <span class="order-total-price" id="orderTotalPrice">{{ product.price|inr_currency }}</span>
+                </div>
+                <p class="order-message">Do you want to proceed to checkout with this item?</p>
+            </div>
+            <div class="order-modal-footer">
+                <button class="btn-cancel" onclick="closeOrderConfirmation()">No, Continue Shopping</button>
+                <button class="btn-confirm" onclick="proceedToCheckout()">Yes, Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/home.js' %}"></script>
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+        const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+        const productId = {{ product.id }};
+        const maxQuantity = {{ product.stock_quantity }};
+
+        // Change main image
+        function changeImage(imageUrl, thumbnail) {
+            document.getElementById('mainImageImg').src = imageUrl;
+            
+            // Update active thumbnail
+            document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+            thumbnail.classList.add('active');
+        }
+
+        // Quantity controls
+        function increaseQuantity() {
+            const input = document.getElementById('quantity');
+            const currentValue = parseInt(input.value);
+            if (currentValue < maxQuantity) {
+                input.value = currentValue + 1;
+            }
+        }
+
+        function decreaseQuantity() {
+            const input = document.getElementById('quantity');
+            const currentValue = parseInt(input.value);
+            if (currentValue > 1) {
+                input.value = currentValue - 1;
+            }
+        }
+
+        // Show order confirmation modal
+        function showOrderConfirmation() {
+            if (!isAuthenticated) {
+                showToast('Please login to place an order', 'warning');
+                setTimeout(() => window.location.href = '/login/', 1500);
+                return;
+            }
+
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const modal = document.getElementById('orderConfirmationModal');
+            const quantitySpan = document.getElementById('orderQuantity');
+            const totalPriceSpan = document.getElementById('orderTotalPrice');
+            
+            // Update quantity in modal
+            quantitySpan.textContent = quantity;
+            
+            // Calculate and update total price
+            const price = {{ product.price }};
+            const total = price * quantity;
+            totalPriceSpan.textContent = '₹' + total.toFixed(2);
+            
+            // Show modal
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close order confirmation modal
+        function closeOrderConfirmation() {
+            const modal = document.getElementById('orderConfirmationModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Proceed to checkout
+// Proceed to checkout
+        async function proceedToCheckout() {
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            // Close modal
+            closeOrderConfirmation();
+            showToast('Redirecting to checkout...', 'info');
+            
+            // Redirect to buy now checkout with product and quantity
+            window.location.href = `/buy-now/${productId}/?quantity=${quantity}`;
+        } 
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderConfirmationModal');
+            if (event.target === modal) {
+                closeOrderConfirmation();
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeOrderConfirmation();
+            }
+        });
+
+        // Add to cart from detail page
+        async function addToCartFromDetail() {
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            try {
+                const response = await fetch('/cart/add/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        quantity: quantity
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    updateCartCount(data.cart_count);
+                } else {
+                    showToast(data.error || 'Failed to add to cart', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred', 'error');
+            }
+        }
+
+        // Toggle wishlist
+        async function toggleWishlistDetail() {
+            if (!isAuthenticated) {
+                showToast('Please login to add to wishlist', 'warning');
+                setTimeout(() => window.location.href = '/login/', 1500);
+                return;
+            }
+
+            try {
+                const response = await fetch('/wishlist/toggle/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ product_id: productId })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const btn = document.getElementById('wishlistBtn');
+                    const icon = document.getElementById('wishlistIcon');
+                    
+                    if (data.added) {
+                        btn.classList.add('active');
+                        icon.textContent = '❤️';
+                    } else {
+                        btn.classList.remove('active');
+                        icon.textContent = '🤍';
+                    }
+                    
+                    showToast(data.message, 'success');
+                } else {
+                    showToast(data.error || 'Failed to update wishlist', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred', 'error');
+            }
+        }
+
+        // Add to cart (for related products)
+        async function addToCart(productId, productName) {
+            try {
+                const response = await fetch('/cart/add/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        quantity: 1
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    updateCartCount(data.cart_count);
+                } else {
+                    showToast(data.error || 'Failed to add to cart', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred', 'error');
+            }
+        }
+
+        // Update cart count
+        function updateCartCount(count) {
+            const cartCount = document.getElementById('cartCount');
+            if (cartCount) {
+                cartCount.textContent = count;
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

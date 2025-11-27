@@ -1,0 +1,282 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warranty Information - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .page-hero h1 { font-size: 3rem; margin-bottom: 20px; }
+        .content-section { max-width: 1000px; margin: 60px auto; padding: 0 20px; }
+        .info-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .info-card h2 { color: #fa709a; margin-bottom: 20px; }
+        .warranty-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .warranty-card {
+            border: 2px solid #e0e0e0;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .warranty-card:hover {
+            border-color: #fa709a;
+            transform: translateY(-5px);
+        }
+        .warranty-icon { font-size: 3rem; margin-bottom: 15px; }
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #fa709a;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th { background: #f8f9fa; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <section class="page-hero">
+        <h1>🛡️ Warranty Information</h1>
+        <p>Your products are protected with comprehensive warranty coverage</p>
+    </section>
+
+    <section class="content-section">
+        <div class="info-card">
+            <h2>📋 Warranty Coverage</h2>
+            <p>All products sold at TechHub come with manufacturer's warranty. We also offer extended warranty options for added peace of mind.</p>
+            
+            <div class="warranty-types">
+                <div class="warranty-card">
+                    <div class="warranty-icon">🏭</div>
+                    <h3>Manufacturer Warranty</h3>
+                    <p><strong>1-2 Years</strong></p>
+                    <p style="color: #666; font-size: 0.9rem;">Included with every product at no extra cost</p>
+                </div>
+
+                <div class="warranty-card">
+                    <div class="warranty-icon">⭐</div>
+                    <h3>Extended Warranty</h3>
+                    <p><strong>Up to 5 Years</strong></p>
+                    <p style="color: #666; font-size: 0.9rem;">Optional coverage for comprehensive protection</p>
+                </div>
+
+                <div class="warranty-card">
+                    <div class="warranty-icon">🛡️</div>
+                    <h3>Accidental Damage</h3>
+                    <p><strong>Add-On Available</strong></p>
+                    <p style="color: #666; font-size: 0.9rem;">Protection against accidental damage</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>📦 Standard Warranty Coverage</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Category</th>
+                        <th>Warranty Period</th>
+                        <th>Coverage Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Smartphones</td>
+                        <td>1 Year</td>
+                        <td>Manufacturing Defects</td>
+                    </tr>
+                    <tr>
+                        <td>Laptops</td>
+                        <td>1-2 Years</td>
+                        <td>Parts & Labor</td>
+                    </tr>
+                    <tr>
+                        <td>Tablets</td>
+                        <td>1 Year</td>
+                        <td>Hardware Issues</td>
+                    </tr>
+                    <tr>
+                        <td>Smartwatches</td>
+                        <td>1 Year</td>
+                        <td>Manufacturing Defects</td>
+                    </tr>
+                    <tr>
+                        <td>Audio Products</td>
+                        <td>6 Months - 1 Year</td>
+                        <td>Manufacturing Defects</td>
+                    </tr>
+                    <tr>
+                        <td>Accessories</td>
+                        <td>6 Months</td>
+                        <td>Manufacturing Defects</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-card">
+            <h2>✅ What's Covered</h2>
+            <ul style="line-height: 1.8; margin: 20px 0;">
+                <li>✅ Manufacturing defects in materials or workmanship</li>
+                <li>✅ Hardware malfunctions under normal use</li>
+                <li>✅ Component failures (battery, display, motherboard, etc.)</li>
+                <li>✅ Software issues covered by manufacturer</li>
+                <li>✅ Free repairs or replacements as determined by service center</li>
+                <li>✅ On-site service for select products</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h2>❌ What's NOT Covered</h2>
+            <ul style="line-height: 1.8; margin: 20px 0; color: #666;">
+                <li>❌ Physical damage (drops, cracks, water damage)</li>
+                <li>❌ Damage from unauthorized repairs or modifications</li>
+                <li>❌ Normal wear and tear</li>
+                <li>❌ Cosmetic damage that doesn't affect functionality</li>
+                <li>❌ Loss or theft of product</li>
+                <li>❌ Damage from misuse or negligence</li>
+                <li>❌ Software issues caused by user actions</li>
+                <li>❌ Accessories (unless specifically covered)</li>
+            </ul>
+            
+            <div class="info-box">
+                <strong>💡 Pro Tip:</strong> Consider our Extended Warranty + Accidental Damage Protection plan to cover these scenarios!
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>🔧 How to Claim Warranty</h2>
+            <ol style="line-height: 2; margin: 20px 0;">
+                <li><strong>Step 1:</strong> Log in to your TechHub account</li>
+                <li><strong>Step 2:</strong> Go to Orders → Select the product → Request Service</li>
+                <li><strong>Step 3:</strong> Describe the issue and upload photos if required</li>
+                <li><strong>Step 4:</strong> We'll verify warranty eligibility</li>
+                <li><strong>Step 5:</strong> Choose service option:
+                    <ul style="margin-top: 10px;">
+                        <li>• <strong>Pickup Service:</strong> We collect from your doorstep (₹200 fee, refunded if under warranty)</li>
+                        <li>• <strong>Drop-off:</strong> Visit nearest service center</li>
+                        <li>• <strong>On-site:</strong> Technician visits you (for eligible products)</li>
+                    </ul>
+                </li>
+                <li><strong>Step 6:</strong> Track repair status in real-time</li>
+                <li><strong>Step 7:</strong> Receive repaired/replaced product</li>
+            </ol>
+        </div>
+
+        <div class="info-card">
+            <h2>⚡ Extended Warranty Plans</h2>
+            <p>Get additional years of coverage and enhanced benefits:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Coverage Period</th>
+                        <th>Benefits</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Standard+</strong></td>
+                        <td>+1 Year</td>
+                        <td>Manufacturing Defects</td>
+                        <td>Starting ₹999</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Premium</strong></td>
+                        <td>+2 Years</td>
+                        <td>Defects + Priority Service</td>
+                        <td>Starting ₹1,999</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Complete Care</strong></td>
+                        <td>+3 Years</td>
+                        <td>Defects + Accidental Damage</td>
+                        <td>Starting ₹2,999</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin-top: 20px;">💡 <em>Purchase extended warranty within 30 days of product purchase.</em></p>
+        </div>
+
+        <div class="info-card">
+            <h2>📍 Service Centers</h2>
+            <p>We have authorized service centers across India:</p>
+            <ul style="line-height: 1.8; margin: 20px 0;">
+                <li>🏙️ <strong>Major Cities:</strong> Mumbai, Delhi, Bangalore, Chennai, Hyderabad, Pune, Kolkata</li>
+                <li>🌆 <strong>Tier-2 Cities:</strong> 50+ locations across India</li>
+                <li>🔧 <strong>Walk-in Service:</strong> No appointment needed</li>
+                <li>⏰ <strong>Hours:</strong> Mon-Sat: 10 AM - 7 PM</li>
+            </ul>
+            <a href="{% url 'contact' %}" class="cta-button">Find Nearest Service Center</a>
+        </div>
+
+        <div class="info-card">
+            <h2>❓ Warranty FAQs</h2>
+            
+            <div style="margin: 20px 0;">
+                <h4 style="color: #fa709a;">Q: Do I need to register my product for warranty?</h4>
+                <p>A: No registration needed! Your purchase invoice serves as warranty proof.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h4 style="color: #fa709a;">Q: What if I lost my invoice?</h4>
+                <p>A: Log in to your account to download your invoice anytime.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h4 style="color: #fa709a;">Q: How long does warranty repair take?</h4>
+                <p>A: Typically 5-7 business days. We provide status updates throughout.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h4 style="color: #fa709a;">Q: Can I get a replacement instead of repair?</h4>
+                <p>A: If the product cannot be repaired, we'll provide a replacement subject to availability.</p>
+            </div>
+        </div>
+
+        <div class="info-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+            <h2 style="color: white;">📞 Warranty Support</h2>
+            <p>Have questions about your warranty? We're here to help!</p>
+            <p>📧 Email: warranty@techhub.com</p>
+            <p>📞 Phone: 1-800-WARRANTY</p>
+            <p>💬 Live Chat: Available on our website</p>
+            <div style="margin-top: 20px;">
+                <a href="{% url 'contact' %}" class="cta-button" style="background: white; color: #fa709a;">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

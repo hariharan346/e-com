@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login - Techhub</title>
+    <link rel="stylesheet" href="{% static 'css/indexstyle.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <!-- Define global JS variables -->
+    <script>
+        const csrfToken = "{{ csrf_token }}";
+        const ajaxLoginUrl = "{% url 'ajax_login' %}";
+        const eyeIconOpen = "{% static 'images/eye.png' %}";
+        const eyeIconClosed = "{% static 'images/hidden.png' %}";
+    </script>
+    <script src="{% static 'js/sample.js' %}" defer></script>
+</head>
+<body>
+    <div class="login-box">
+        <img id="image" src="{% static 'images/techhub_bgremove.png' %}" alt="Techhub Logo" />
+        <h2>Login to Techhub</h2>
+        <span id="error-box" class="error-msg" style="height:40px;"></span>
+        <input type="text" id="username" name="username" placeholder="Username" autocomplete="off" required />
+        <div class="password-wrapper">
+            <input type="password" id="password" placeholder="Password" required>
+            <span onclick="togglePassword()" class="eye"
+                  data-eye-open="{% static 'images/eye.png' %}"
+                  data-eye-closed="{% static 'images/hidden.png' %}">
+                <img src="{% static 'images/hidden.png' %}" id="eye-icon" alt="Toggle Password">
+            </span>
+        </div>
+        <a href="{% url 'forgot_password' %}" id="link">Forgot Password?</a>
+        <button type="button" id="login-btn" onclick="loginUser()">Login</button>
+        <p>
+            Don't have an account?
+            <a href="{% url 'create_account' %}" id="link">Sign up</a>
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,909 @@
+{% load static %}
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}All Products - TechHub{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <meta name="description" content="{% block meta_description %}Browse our complete collection of premium electronics and gadgets at unbeatable prices.{% endblock %}">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    <link rel="stylesheet" href="{% static 'css/search.css' %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            {% if wishlist_count %}
+                                <span class="wishlist-count">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Products Page Content -->
+    <main class="products-main">
+        <!-- Page Header with Enhanced Search -->
+        <section class="products-hero">
+            <div class="container">
+                <div class="products-header">
+                    <div class="header-content">
+                        <h1>All Products</h1>
+                        <p>Discover our complete collection of premium electronics</p>
+                        {% if request.GET.q %}
+                            <p class="search-info">Search results for: "<span class="search-query">{{ request.GET.q }}</span>"</p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Enhanced Search Bar -->
+                    <div class="main-search-container">
+                        <form method="GET" action="{% url 'products' %}" class="main-search-form" id="productSearchForm">
+                            <div class="search-input-wrapper">
+                                <input type="text" 
+                                       name="q" 
+                                       placeholder="Search for products, brands, categories..." 
+                                       value="{{ request.GET.q }}" 
+                                       class="main-search-input"
+                                       id="mainSearchInput"
+                                       autocomplete="off">
+                                <button type="submit" class="search-btn">
+                                    <span class="search-icon">🔍</span>
+                                </button>
+                                <div class="search-suggestions" id="searchSuggestions"></div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <!-- Sort Dropdown -->
+                        <div class="sort-dropdown">
+                            <select id="sortSelect" onchange="applySorting()">
+                                <option value="">Sort By</option>
+                                <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name A-Z</option>
+                                <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>Name Z-A</option>
+                                <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>Newest First</option>
+                            </select>
+                        </div>
+                        
+                        <!-- View Toggle -->
+                        <div class="view-toggle">
+                            <button type="button" class="view-btn active" id="gridView" onclick="setView('grid')">
+                                ⊞
+                            </button>
+                            <button type="button" class="view-btn" id="listView" onclick="setView('list')">
+                                ☰
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="products-layout">
+                <!-- Filters Sidebar -->
+                <aside class="filter-sidebar">
+                    <form method="GET" action="{% url 'products' %}" id="filterForm">
+                        <!-- Search Query (preserve it) -->
+                        {% if current_query %}
+                        <input type="hidden" name="q" value="{{ current_query }}">
+                        {% endif %}
+
+                        <!-- Price Filter -->
+                        <div class="filter-section">
+                            <h3 class="filter-title">💰 Price Range</h3>
+                            <div class="price-inputs">
+                                <input type="number" name="min_price" placeholder="Min" value="{{ min_price }}" class="price-input" min="0">
+                                <span>-</span>
+                                <input type="number" name="max_price" placeholder="Max" value="{{ max_price }}" class="price-input" min="0">
+                            </div>
+                        </div>
+
+                        <!-- Category Filter -->
+                        <div class="filter-section">
+                            <h3 class="filter-title">📂 Categories</h3>
+                            <div class="filter-options">
+                                {% for category in categories %}
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" name="category" value="{{ category.slug }}" 
+                                           {% if category.slug in selected_categories %}checked{% endif %}
+                                           onchange="this.form.submit()">
+                                    <span>{{ category.name }}</span>
+                                    <span class="count">({{ category.active_products_count }})</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Brand Filter -->
+                        <div class="filter-section">
+                            <h3 class="filter-title">🏷️ Brands</h3>
+                            <div class="filter-options">
+                                {% for brand in brands %}
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" name="brand" value="{{ brand.slug }}" 
+                                           {% if brand.slug in selected_brands %}checked{% endif %}
+                                           onchange="this.form.submit()">
+                                    <span>{{ brand.name }}</span>
+                                    <span class="count">({{ brand.active_products_count }})</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Filter Actions -->
+                        <div class="filter-actions">
+                            <button type="submit" class="btn-apply-filter">Apply Filters</button>
+                            <a href="{% url 'products' %}" class="btn-clear-filter">Clear All</a>
+                        </div>
+                    </form>
+                </aside>
+
+                <!-- Products Grid -->
+                <section class="products-section">
+                    <!-- Results Info -->
+                    <div class="results-info">
+                        {% if page_obj %}
+                            <span>Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }} products
+                            {% if request.GET.q %}for "{{ request.GET.q }}"{% endif %}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div class="products-grid" id="productsGrid">
+                        {% for product in page_obj %}
+                        <div class="product-card" data-product-id="{{ product.id }}">
+                            <div class="product-image">
+                                {% if product.images.all|length %}
+                                    <img src="{{ product.images.first.image.url }}" alt="{{ product.images.first.alt_text|default:product.name }}">
+                                {% else %}
+                                    <div class="placeholder-icon">📱</div>
+                                {% endif %}
+                                {% if product.is_on_sale %}
+                                    <span class="sale-badge">-{{ product.discount_percentage }}%</span>
+                                {% endif %}
+                                {% if not product.is_in_stock %}
+                                    <span class="stock-badge">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title">
+                                    <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                                </h3>
+                                <p class="product-brand">{{ product.brand.name }}</p>
+                                <p class="product-description">{{ product.short_description|default:"High-quality electronics at great prices" }}</p>
+                                
+                                <div class="product-pricing">
+                                    <span class="product-price">{{ product.price|inr_currency }}</span>
+                                    {% if product.original_price %}
+                                        <span class="original-price">{{ product.original_price|inr_currency }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="product-rating">
+                                    <span class="stars">⭐⭐⭐⭐⭐</span>
+                                    <span class="rating-text">(4.2)</span>
+                                </div>
+                                
+                                <div class="stock-info">
+                                    {% if product.stock_quantity > 0 %}
+                                        <span class="in-stock">✅ In Stock ({{ product.stock_quantity }})</span>
+                                    {% else %}
+                                        <span class="out-of-stock">❌ Out of Stock</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- PRODUCT ACTIONS WITH ORDER NOW BUTTON -->
+                                <div class="product-actions">
+                                    {% if product.is_in_stock %}
+                                        <button class="add-to-cart" onclick="addToCart({{ product.id }}, '{{ product.name|escapejs }}')">
+                                            Add to Cart
+                                        </button>
+                                        <button class="buy-now-btn" onclick="buyNow({{ product.id }})">
+                                            Order Now
+                                        </button>
+                                    {% else %}
+                                        <button class="add-to-cart disabled" disabled>
+                                            Out of Stock
+                                        </button>
+                                    {% endif %}
+                                    {% if user.is_authenticated %}
+                                        <button class="wishlist-btn" onclick="toggleWishlist({{ product.id }})" 
+                                                data-in-wishlist="{% if product.id in user_wishlist %}true{% else %}false{% endif %}">
+                                            <span class="heart">{% if product.id in user_wishlist %}❤️{% else %}🤍{% endif %}</span>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="no-products">
+                            <div class="no-products-content">
+                                <div class="no-products-icon">📦</div>
+                                <h3>No products found</h3>
+                                {% if request.GET.q %}
+                                    <p>No products match your search for "{{ request.GET.q }}"</p>
+                                    <a href="{% url 'products' %}" class="cta-button">View All Products</a>
+                                {% else %}
+                                    <p>Try adjusting your filters or search criteria</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="pagination-section">
+                        <div class="pagination">
+                            {% if page_obj.has_previous %}
+                            <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page=1" class="page-btn first">≪≪</a>
+                            <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-btn prev">≪</a>
+                            {% else %}
+                            <span class="page-btn disabled">≪≪</span>
+                            <span class="page-btn disabled">≪</span>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <span class="page-btn active">{{ num }}</span>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ num }}" class="page-btn">{{ num }}</a>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                            <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-btn next">≫</a>
+                            <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.paginator.num_pages }}" class="page-btn last">≫≫</a>
+                            {% else %}
+                            <span class="page-btn disabled">≫</span>
+                            <span class="page-btn disabled">≫≫</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and technology. We bring you the future, today.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">📘</a>
+                    <a href="#" aria-label="Twitter">🐦</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="LinkedIn">💼</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Special Deals</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="{% url 'support' %}">Support Center</a></li>
+                    <li><a href="{% url 'shipping_info' %}">Shipping Info</a></li>
+                    <li><a href="{% url 'returns' %}">Returns</a></li>
+                    <li><a href="{% url 'warranty' %}">Warranty</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Account</h3>
+                <ul>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'profile' %}">My Account</a></li>
+                        <li><a href="{% url 'orders' %}">Order History</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                        <li><a href="{% url 'manage_addresses' %}">Addresses</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms_of_service' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'cookie_policy' %}">Cookie Policy</a></li>
+                    <li><a href="{% url 'refund_policy' %}">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved. | Designed for the future of retail.</p>
+                <div class="payment-methods">
+                    <span>We Accept:</span>
+                    <span class="payment-icon">💳</span>
+                    <span class="payment-icon">🏦</span>
+                    <span class="payment-icon">📱</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Cart Preview Modal -->
+    <div id="cartModal" class="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h3>Shopping Cart</h3>
+                <button class="close-cart" onclick="toggleCart()">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    Total: $<span id="cartTotal">{{ cart.total_price|default:0 }}</span>
+                </div>
+                <div class="cart-actions">
+                    <a href="{% url 'cart' %}" class="view-cart-btn">View Cart</a>
+                    <a href="{% url 'checkout' %}" class="checkout-btn">Checkout</a>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/home.js' %}"></script>
+    <script src="{% static 'js/search.js' %}"></script>
+    
+    <!-- CSRF Token and Buy Now Script -->
+    <script>
+        // ============================================
+// COMPLETE JAVASCRIPT FOR products.html
+// ============================================
+
+// CSRF Token and Authentication Variables
+const csrfToken = '{{ csrf_token }}';
+const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+const userId = {% if user.is_authenticated %}{{ user.id }}{% else %}null{% endif %};
+
+// ============================================
+// BUY NOW FUNCTION
+// ============================================
+function buyNow(productId, quantity = 1) {
+    console.log('Buy Now clicked for product:', productId);
+    
+    // Check if user is authenticated
+    if (!isAuthenticated) {
+        showToast('Please login to continue with your order', 'warning');
+        setTimeout(() => {
+            window.location.href = '/login/?next=/buy-now/' + productId + '/?quantity=' + quantity;
+        }, 1000);
+        return;
+    }
+    
+    // Show loading state
+    showLoadingSpinner();
+    
+    // Redirect to buy now checkout page with product ID and quantity
+    const buyNowUrl = `/buy-now/${productId}/?quantity=${quantity}`;
+    console.log('Redirecting to:', buyNowUrl);
+    
+    // Add a small delay for better UX
+    setTimeout(() => {
+        window.location.href = buyNowUrl;
+    }, 300);
+}
+
+// ============================================
+// LOADING SPINNER FUNCTIONS
+// ============================================
+function showLoadingSpinner() {
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) {
+        spinner.style.display = 'flex';
+    }
+}
+
+function hideLoadingSpinner() {
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) {
+        spinner.style.display = 'none';
+    }
+}
+
+// ============================================
+// TOAST NOTIFICATION FUNCTION
+// ============================================
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    
+    const icons = {
+        success: '✅',
+        error: '❌',
+        warning: '⚠️',
+        info: 'ℹ️'
+    };
+    
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || icons.info}</span>
+        <span class="toast-message">${message}</span>
+    `;
+    
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// ============================================
+// SORTING FUNCTION
+// ============================================
+function applySorting() {
+    const sortValue = document.getElementById('sortSelect').value;
+    const url = new URL(window.location);
+    
+    if (sortValue) {
+        url.searchParams.set('sort', sortValue);
+    } else {
+        url.searchParams.delete('sort');
+    }
+    
+    window.location.href = url.toString();
+}
+
+// ============================================
+// VIEW TOGGLE FUNCTION (GRID / LIST)
+// ============================================
+function setView(view) {
+    const gridBtn = document.getElementById('gridView');
+    const listBtn = document.getElementById('listView');
+    const productsGrid = document.getElementById('productsGrid');
+    
+    if (!productsGrid) {
+        console.error('Products grid not found!');
+        return;
+    }
+    
+    if (view === 'grid') {
+        // === GRID VIEW ===
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        productsGrid.classList.remove('list-view');
+        
+        // Reset any inline styles
+        const productCards = productsGrid.querySelectorAll('.product-card');
+        productCards.forEach(card => {
+            card.style.display = '';
+            const actions = card.querySelector('.product-actions');
+            if (actions) {
+                actions.style.display = '';
+                const buttons = actions.querySelectorAll('button, .add-to-cart, .buy-now-btn, .wishlist-btn');
+                buttons.forEach(btn => {
+                    btn.style.display = '';
+                });
+            }
+        });
+    } else {
+        // === LIST VIEW ===
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        productsGrid.classList.add('list-view');
+        
+        // Ensure each product card displays buttons properly
+        const productCards = productsGrid.querySelectorAll('.product-card');
+        console.log('Setting list view for', productCards.length, 'products');
+        
+        productCards.forEach((card, index) => {
+            const actions = card.querySelector('.product-actions');
+            if (actions) {
+                // Force display for each button in each card
+                const addToCartBtn = actions.querySelector('.add-to-cart');
+                const buyNowBtn = actions.querySelector('.buy-now-btn');
+                const wishlistBtn = actions.querySelector('.wishlist-btn');
+                
+                if (addToCartBtn) {
+                    addToCartBtn.style.display = 'inline-flex';
+                    addToCartBtn.style.visibility = 'visible';
+                    addToCartBtn.style.opacity = '1';
+                }
+                if (buyNowBtn) {
+                    buyNowBtn.style.display = 'inline-flex';
+                    buyNowBtn.style.visibility = 'visible';
+                    buyNowBtn.style.opacity = '1';
+                }
+                if (wishlistBtn) {
+                    wishlistBtn.style.display = 'inline-flex';
+                    wishlistBtn.style.visibility = 'visible';
+                    wishlistBtn.style.opacity = '1';
+                }
+                
+                console.log(`Product ${index + 1}: Buttons displayed`);
+            } else {
+                console.warn(`Product ${index + 1}: No action buttons found`);
+            }
+        });
+    }
+    
+    // Save preference to localStorage
+    try {
+        localStorage.setItem('productView', view);
+        console.log('View preference saved:', view);
+    } catch (e) {
+        console.warn('Could not save view preference:', e);
+    }
+}
+
+// ============================================
+// PRICE FILTER FUNCTION
+// ============================================
+function applyPriceFilter() {
+    const minPrice = document.getElementById('minPrice')?.value;
+    const maxPrice = document.getElementById('maxPrice')?.value;
+    const url = new URL(window.location);
+    
+    if (minPrice) {
+        url.searchParams.set('min_price', minPrice);
+    } else {
+        url.searchParams.delete('min_price');
+    }
+    
+    if (maxPrice) {
+        url.searchParams.set('max_price', maxPrice);
+    } else {
+        url.searchParams.delete('max_price');
+    }
+    
+    window.location.href = url.toString();
+}
+
+// ============================================
+// FILTER FUNCTIONS
+// ============================================
+function applyAllFilters() {
+    const form = document.getElementById('filterForm');
+    if (form) {
+        form.submit();
+    }
+}
+
+function clearAllFilters() {
+    const url = new URL(window.location.origin + window.location.pathname);
+    window.location.href = url.toString();
+}
+
+// ============================================
+// CART TOGGLE FUNCTION
+// ============================================
+function toggleCart() {
+    const cartModal = document.getElementById('cartModal');
+    if (cartModal) {
+        const isVisible = cartModal.style.display === 'block';
+        cartModal.style.display = isVisible ? 'none' : 'block';
+        
+        if (!isVisible) {
+            loadCartItems();
+        }
+    }
+}
+
+// ============================================
+// LOAD CART ITEMS
+// ============================================
+function loadCartItems() {
+    fetch('/api/cart/', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateCartDisplay(data.items, data.cart_total);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading cart:', error);
+    });
+}
+
+// ============================================
+// UPDATE CART DISPLAY
+// ============================================
+function updateCartDisplay(items, total) {
+    const cartItemsContainer = document.getElementById('cartItems');
+    const cartTotalElement = document.getElementById('cartTotal');
+    const cartCountElement = document.getElementById('cartCount');
+    
+    if (cartItemsContainer) {
+        if (items.length === 0) {
+            cartItemsContainer.innerHTML = '<p class="empty-cart">Your cart is empty</p>';
+        } else {
+            cartItemsContainer.innerHTML = items.map(item => `
+                <div class="cart-item">
+                    <span class="item-name">${item.product_name}</span>
+                    <span class="item-quantity">x${item.quantity}</span>
+                    <span class="item-price">₹${item.total.toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+    }
+    
+    if (cartTotalElement) {
+        cartTotalElement.textContent = total.toFixed(2);
+    }
+    
+    if (cartCountElement) {
+        cartCountElement.textContent = items.reduce((sum, item) => sum + item.quantity, 0);
+    }
+}
+
+// ============================================
+// ADD TO CART FUNCTION
+// ============================================
+function addToCart(productId, productName) {
+    if (!isAuthenticated) {
+        showToast('Please login to add items to cart', 'warning');
+        setTimeout(() => {
+            window.location.href = '/login/?next=/products/';
+        }, 1000);
+        return;
+    }
+    
+    fetch('/cart/add/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: 1
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message || `${productName} added to cart!`, 'success');
+            
+            // Update cart count
+            const cartCountElement = document.getElementById('cartCount');
+            if (cartCountElement && data.cart_count !== undefined) {
+                cartCountElement.textContent = data.cart_count;
+            }
+        } else {
+            showToast(data.error || 'Failed to add to cart', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error adding to cart:', error);
+        showToast('An error occurred. Please try again.', 'error');
+    });
+}
+
+// ============================================
+// TOGGLE WISHLIST FUNCTION
+// ============================================
+function toggleWishlist(productId) {
+    if (!isAuthenticated) {
+        showToast('Please login to manage wishlist', 'warning');
+        setTimeout(() => {
+            window.location.href = '/login/?next=/products/';
+        }, 1000);
+        return;
+    }
+    
+    fetch('/wishlist/toggle/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            product_id: productId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message, 'success');
+            
+            // Update heart icon
+            const wishlistBtn = document.querySelector(`button[onclick="toggleWishlist(${productId})"]`);
+            if (wishlistBtn) {
+                const heartIcon = wishlistBtn.querySelector('.heart');
+                if (heartIcon) {
+                    heartIcon.textContent = data.added ? '❤️' : '🤍';
+                }
+                wishlistBtn.setAttribute('data-in-wishlist', data.added);
+            }
+            
+            // Update wishlist count if element exists
+            const wishlistCountElements = document.querySelectorAll('.wishlist-count');
+            wishlistCountElements.forEach(element => {
+                if (data.wishlist_count !== undefined) {
+                    element.textContent = data.wishlist_count;
+                    element.style.display = data.wishlist_count > 0 ? 'inline' : 'none';
+                }
+            });
+        } else {
+            showToast(data.error || 'Failed to update wishlist', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling wishlist:', error);
+        showToast('An error occurred. Please try again.', 'error');
+    });
+}
+
+// ============================================
+// DOM CONTENT LOADED EVENT
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Products page loaded');
+    
+    // Hide loading spinner
+    hideLoadingSpinner();
+    
+    // Restore saved view preference
+    try {
+        const savedView = localStorage.getItem('productView');
+        if (savedView === 'list') {
+            console.log('Restoring list view from localStorage');
+            setView('list');
+        }
+    } catch (e) {
+        console.warn('Could not load view preference:', e);
+    }
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Press 'G' for grid view
+        if (e.key === 'g' || e.key === 'G') {
+            setView('grid');
+        }
+        // Press 'L' for list view
+        if (e.key === 'l' || e.key === 'L') {
+            setView('list');
+        }
+    });
+    
+    // Close cart modal when clicking outside
+    const cartModal = document.getElementById('cartModal');
+    if (cartModal) {
+        cartModal.addEventListener('click', function(e) {
+            if (e.target === cartModal) {
+                toggleCart();
+            }
+        });
+    }
+    
+    // Initialize filter form auto-submit
+    const filterCheckboxes = document.querySelectorAll('#filterForm input[type="checkbox"]');
+    filterCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            // Optional: Add loading state before form submit
+            showLoadingSpinner();
+        });
+    });
+    
+    console.log('All event listeners initialized');
+});
+
+// ============================================
+// PAGE VISIBILITY CHANGE - REFRESH CART COUNT
+// ============================================
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden && isAuthenticated) {
+        // Refresh cart count when user returns to tab
+        fetch('/api/cart/', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.cart_count !== undefined) {
+                const cartCountElement = document.getElementById('cartCount');
+                if (cartCountElement) {
+                    cartCountElement.textContent = data.cart_count;
+                }
+            }
+        })
+        .catch(error => console.error('Error refreshing cart:', error));
+    }
+});
+
+// ============================================
+// HANDLE BACK/FORWARD NAVIGATION
+// ============================================
+window.addEventListener('pageshow', function(event) {
+    if (event.persisted) {
+        // Page was loaded from cache (back/forward button)
+        hideLoadingSpinner();
+    }
+});
+
+// ============================================
+// CONSOLE LOG FOR DEBUGGING
+// ============================================
+console.log('Products page JavaScript loaded successfully');
+console.log('User authenticated:', isAuthenticated);
+console.log('User ID:', userId);
+    </script>
+</body>
+</html>

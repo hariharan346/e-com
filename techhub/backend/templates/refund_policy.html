@@ -1,0 +1,449 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Policy - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .page-hero h1 { font-size: 3rem; margin-bottom: 20px; }
+        .content-section { max-width: 900px; margin: 60px auto 100px; padding: 0 20px; }
+        .policy-section {
+            background: white;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .policy-section h2 {
+            color: #43e97b;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .policy-section h3 {
+            color: #38f9d7;
+            margin: 25px 0 15px 0;
+        }
+        .policy-section p, .policy-section li {
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .highlight-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th { background: #f8f9fa; font-weight: 600; }
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .timeline-step {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            margin: 10px;
+            border-radius: 10px;
+        }
+        .timeline-step-number {
+            background: #43e97b;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .last-updated {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'wishlist' %}" class="wishlist-icon" title="Wishlist">
+                            ❤️
+                            {% if wishlist_count %}
+                                <span class="wishlist-count">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-count" id="cartCount">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <span class="user-name">{{ user.username }}</span>
+                            <div class="dropdown">
+                                <a href="{% url 'profile' %}">Profile</a>
+                                <a href="{% url 'orders' %}">Orders</a>
+                                <a href="{% url 'logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="page-hero">
+        <h1>💰 Refund Policy</h1>
+        <p>Fast and hassle-free refunds guaranteed</p>
+    </section>
+
+    <section class="content-section">
+        <div class="last-updated">
+            Last Updated: November 1, 2025
+        </div>
+
+        <div class="highlight-box">
+            <h3 style="margin: 0 0 10px 0;">✅ Our Refund Promise</h3>
+            <p style="margin: 0;">100% money-back guarantee within 30 days. If you're not satisfied with your purchase, we'll refund you in full—no questions asked!</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>1. Refund Eligibility</h2>
+            <p>You are eligible for a full refund if:</p>
+            <ul style="margin-left: 30px;">
+                <li>✅ Return requested within 30 days of delivery</li>
+                <li>✅ Product is in original, unused condition</li>
+                <li>✅ All original packaging, accessories, and tags included</li>
+                <li>✅ Product is not on our non-returnable list</li>
+                <li>✅ Invoice/receipt is available</li>
+            </ul>
+
+            <div class="warning-box">
+                <strong>⚠️ Non-Refundable Items:</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    <li>Opened software, games, or downloadable content</li>
+                    <li>Personalized or custom-made products</li>
+                    <li>Gift cards and vouchers</li>
+                    <li>Products marked as "Final Sale" or "Clearance"</li>
+                    <li>Hygiene products (earphones, earbuds) if packaging is opened</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>2. Refund Process Timeline</h2>
+            <div class="timeline">
+                <div class="timeline-step">
+                    <div class="timeline-step-number">1</div>
+                    <h4>Initiate Return</h4>
+                    <p>Day 1-2</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-step-number">2</div>
+                    <h4>Product Pickup</h4>
+                    <p>Day 3-4</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-step-number">3</div>
+                    <h4>Quality Check</h4>
+                    <p>Day 5-6</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-step-number">4</div>
+                    <h4>Refund Initiated</h4>
+                    <p>Day 7</p>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-step-number">5</div>
+                    <h4>Money in Account</h4>
+                    <p>Day 7-12</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>3. Refund Methods & Timelines</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment Method</th>
+                        <th>Refund Timeline</th>
+                        <th>Refund Mode</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>UPI (Google Pay, PhonePe, etc.)</td>
+                        <td>2-3 Business Days</td>
+                        <td>Original UPI ID</td>
+                    </tr>
+                    <tr>
+                        <td>Debit Card</td>
+                        <td>5-7 Business Days</td>
+                        <td>Card Account</td>
+                    </tr>
+                    <tr>
+                        <td>Credit Card</td>
+                        <td>5-7 Business Days</td>
+                        <td>Card Account</td>
+                    </tr>
+                    <tr>
+                        <td>Net Banking</td>
+                        <td>5-7 Business Days</td>
+                        <td>Bank Account</td>
+                    </tr>
+                    <tr>
+                        <td>Cash on Delivery (COD)</td>
+                        <td>7-10 Business Days</td>
+                        <td>Bank Transfer (NEFT/IMPS)</td>
+                    </tr>
+                    <tr>
+                        <td>Digital Wallets</td>
+                        <td>2-3 Business Days</td>
+                        <td>Wallet Account</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin-top: 20px;"><strong>Note:</strong> Timeline starts after we receive and inspect the returned product. Bank processing times may vary.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>4. How to Request a Refund</h2>
+            <ol style="line-height: 2; margin: 20px 0 20px 30px;">
+                <li><strong>Log in</strong> to your TechHub account</li>
+                <li>Go to <strong>"My Orders"</strong></li>
+                <li>Select the order you want to return</li>
+                <li>Click on <strong>"Return/Refund"</strong></li>
+                <li>Select the product(s) and reason for return</li>
+                <li>Upload photos if product is damaged/defective</li>
+                <li>Choose refund method (same as payment method or bank transfer)</li>
+                <li>Submit the request</li>
+            </ol>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{% url 'orders' %}" class="cta-button">Request Refund Now</a>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>5. Partial Refunds</h2>
+            <p>Partial refunds may be issued in the following cases:</p>
+            <ul style="margin-left: 30px;">
+                <li><strong>Missing Items:</strong> If accessories or parts are missing</li>
+                <li><strong>Used Products:</strong> Items showing signs of use beyond inspection</li>
+                <li><strong>Damaged Packaging:</strong> Original packaging is significantly damaged</li>
+                <li><strong>Late Returns:</strong> Returns made after 30 days (at our discretion)</li>
+            </ul>
+            <p>Partial refund amount will be communicated before processing.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>6. Defective or Wrong Products</h2>
+            <p>If you receive a defective or wrong product:</p>
+            <ul style="margin-left: 30px;">
+                <li>📸 Take photos/videos of the product and packaging</li>
+                <li>📞 Contact us within <strong>48 hours</strong> of delivery</li>
+                <li>🚚 We'll arrange <strong>free return pickup</strong></li>
+                <li>⚡ <strong>Priority processing</strong> - refund within 3-5 business days</li>
+                <li>💰 <strong>Full refund</strong> including shipping charges</li>
+            </ul>
+
+            <div class="highlight-box">
+                <strong>Express Refund Option:</strong> For defective products, opt for replacement instead of refund for faster resolution (1-2 days)!
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>7. Cancellation & Refund</h2>
+            <p><strong>Order Cancellation Before Shipping:</strong></p>
+            <ul style="margin-left: 30px;">
+                <li>Can be cancelled within 1 hour of placing order</li>
+                <li>100% refund if cancelled before shipment</li>
+                <li>Refund processed within 2-3 business days</li>
+            </ul>
+
+            <p><strong>Order Cancellation After Shipping:</strong></p>
+            <ul style="margin-left: 30px;">
+                <li>Cannot cancel once shipped</li>
+                <li>Can refuse delivery and request refund</li>
+                <li>Return shipping charges may apply</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>8. Refund for COD Orders</h2>
+            <p>For Cash on Delivery orders, refunds are processed via bank transfer:</p>
+            <ol style="line-height: 2; margin: 20px 0 20px 30px;">
+                <li>Provide your bank account details when requesting refund</li>
+                <li>Details required: Account Number, IFSC Code, Account Holder Name</li>
+                <li>Verify details carefully to avoid delays</li>
+                <li>Refund will be credited via NEFT/IMPS within 7-10 business days</li>
+            </ol>
+
+            <div class="warning-box">
+                <strong>⚠️ Important:</strong> Ensure bank details are accurate. Incorrect details will delay your refund. We cannot process refunds to third-party accounts.
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>9. Shipping Charges Refund</h2>
+            <ul style="margin-left: 30px;">
+                <li>✅ <strong>Full refund of shipping:</strong> If product is defective or wrong</li>
+                <li>❌ <strong>No shipping refund:</strong> If return is due to change of mind</li>
+                <li>✅ <strong>Free return shipping:</strong> Available for all eligible returns</li>
+                <li>✅ <strong>Express shipping refund:</strong> Refunded if product is faulty</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>10. Refund Tracking</h2>
+            <p>Track your refund status in real-time:</p>
+            <ul style="margin-left: 30px;">
+                <li>Log in to your account</li>
+                <li>Go to "My Orders" → "Returns & Refunds"</li>
+                <li>View current status and estimated refund date</li>
+                <li>Receive email & SMS updates at each stage</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>11. Delayed Refunds</h2>
+            <p>If you haven't received your refund within the specified timeline:</p>
+            <ol style="line-height: 2; margin: 20px 0 20px 30px;">
+                <li>Check your bank account/card statement</li>
+                <li>Contact your bank (processing delays may occur)</li>
+                <li>Check spam/junk folder for refund confirmation email</li>
+                <li>If still not received, contact us with order details</li>
+            </ol>
+            <p>We'll investigate and expedite the refund process.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>12. Contact Refund Support</h2>
+            <p>Need help with your refund?</p>
+            <ul style="margin-left: 30px; list-style: none;">
+                <li>📧 Email: refunds@techhub.com</li>
+                <li>📞 Phone: 1-800-REFUNDS (Mon-Sat, 9 AM - 6 PM)</li>
+                <li>💬 Live Chat: Available on website</li>
+                <li>🎫 Raise a support ticket in your account</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding: 40px; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border-radius: 15px; color: white;">
+            <h2 style="margin-bottom: 15px; color: white;">💚 Your Satisfaction is Our Priority</h2>
+            <p style="margin-bottom: 25px;">We stand behind every product we sell. If you're not 100% satisfied, we'll make it right!</p>
+            <a href="{% url 'contact' %}" class="cta-button" style="background: white; color: #43e97b;">Contact Support</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics and technology. We bring you the future, today.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">📘</a>
+                    <a href="#" aria-label="Twitter">🐦</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="LinkedIn">💼</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Special Deals</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="{% url 'support' %}">Support Center</a></li>
+                    <li><a href="{% url 'shipping_info' %}">Shipping Info</a></li>
+                    <li><a href="{% url 'returns' %}">Returns</a></li>
+                    <li><a href="{% url 'warranty' %}">Warranty</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms_of_service' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'cookie_policy' %}">Cookie Policy</a></li>
+                    <li><a href="{% url 'refund_policy' %}">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved. | Designed for the future of retail.</p>
+                <div class="payment-methods">
+                    <span>We Accept:</span>
+                    <span class="payment-icon">💳</span>
+                    <span class="payment-icon">🏦</span>
+                    <span class="payment-icon">📱</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

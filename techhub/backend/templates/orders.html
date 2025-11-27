@@ -1,0 +1,703 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Orders - TechHub</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .orders-container {
+            padding: 80px 20px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .orders-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .orders-heading {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .orders-subtitle {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        .home-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 25px rgba(0, 245, 255, 0.3);
+        }
+
+        .home-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(0, 245, 255, 0.5);
+        }
+
+        .orders-grid {
+            display: grid;
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .order-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .order-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #00f5ff 0%, #0080ff 100%);
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 245, 255, 0.2);
+            border-color: rgba(0, 245, 255, 0.3);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .order-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .order-number {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #00f5ff;
+            margin-bottom: 8px;
+        }
+
+        .order-date {
+            color: #999;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .order-status-badge {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: #000;
+        }
+
+        .status-confirmed {
+            background: linear-gradient(135deg, #00bfff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .status-processing {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+        }
+
+        .status-packed {
+            background: linear-gradient(135deg, #9d4edd 0%, #7b2cbf 100%);
+            color: #fff;
+        }
+
+        .status-shipped {
+            background: linear-gradient(135deg, #7b2cbf 0%, #5a189a 100%);
+            color: #fff;
+        }
+
+        .status-out_for_delivery {
+            background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+            color: #fff;
+        }
+
+        .status-delivered {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: #fff;
+        }
+
+        .status-returned {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+        }
+
+        .order-items {
+            margin-top: 20px;
+        }
+
+        .order-items-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-items-title::before {
+            content: '';
+            width: 3px;
+            height: 18px;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            border-radius: 2px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .item:hover {
+            background: rgba(0, 245, 255, 0.05);
+            border-color: rgba(0, 245, 255, 0.2);
+        }
+
+        .item:last-child {
+            margin-bottom: 0;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 1rem;
+            flex: 1;
+        }
+
+        .item-quantity {
+            color: #00f5ff;
+            font-weight: 600;
+            margin: 0 20px;
+            font-size: 0.95rem;
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: #00f5ff;
+            font-size: 1.1rem;
+        }
+
+        .order-footer {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(0, 245, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .order-total {
+            font-weight: 800;
+            color: #00f5ff;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-total span {
+            color: #b0b0b0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .order-action-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-track {
+            background: linear-gradient(135deg, #9d4edd 0%, #7b2cbf 100%);
+            color: #fff;
+        }
+
+        .btn-track:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(157, 78, 221, 0.4);
+        }
+
+        .btn-view-details {
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .btn-view-details:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 245, 255, 0.4);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: #fff;
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 68, 68, 0.4);
+        }
+
+        .btn-cancel:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Tracking Info Section */
+        .tracking-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 245, 255, 0.05);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .tracking-info-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #00f5ff;
+            margin-bottom: 8px;
+        }
+
+        .tracking-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .tracking-item {
+            font-size: 0.85rem;
+        }
+
+        .tracking-label {
+            color: #999;
+            display: block;
+        }
+
+        .tracking-value {
+            color: #e0e0e0;
+            font-weight: 600;
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .no-orders-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-orders h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 15px;
+        }
+
+        .no-orders p {
+            color: #999;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 40px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 68, 68, 0.5);
+            box-shadow: 0 10px 50px rgba(255, 68, 68, 0.3);
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+
+        .modal-message {
+            color: #b0b0b0;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn-confirm {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: #fff;
+        }
+
+        .modal-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 68, 68, 0.4);
+        }
+
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            .orders-heading {
+                font-size: 2.2rem;
+            }
+
+            .order-card {
+                padding: 20px;
+            }
+
+            .order-header {
+                flex-direction: column;
+            }
+
+            .order-number {
+                font-size: 1.1rem;
+            }
+
+            .item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .item-quantity,
+            .item-price {
+                margin: 0;
+            }
+
+            .order-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .order-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .order-action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .modal-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="orders-container">
+        <div class="orders-header">
+            <h1 class="orders-heading">Your Orders</h1>
+            <p class="orders-subtitle">Track and manage your purchases</p>
+            <a href="{% url 'home' %}" class="home-button">Return to Home</a>
+        </div>
+
+        {% if orders %}
+            <div class="orders-grid">
+                {% for order in orders %}
+                    <div class="order-card" data-order-id="{{ order.id }}">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <div class="order-number">#{{ order.order_number }}</div>
+                                <div class="order-date">Placed on {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"g:i A" }}</div>
+                            </div>
+                            <span class="order-status-badge status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="order-items">
+                            <div class="order-items-title">Order Items</div>
+                            {% for item in order.items.all %}
+                                <div class="item">
+                                    <span class="item-name">{{ item.product.name }}</span>
+                                    <span class="item-quantity">x{{ item.quantity }}</span>
+                                    <span class="item-price">₹{{ item.total_price }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Tracking Info (if available) -->
+                        {% if order.tracking_number %}
+                        <div class="tracking-info">
+                            <div class="tracking-info-title">📍 Tracking Information</div>
+                            <div class="tracking-details">
+                                <div class="tracking-item">
+                                    <span class="tracking-label">Tracking Number:</span>
+                                    <span class="tracking-value">{{ order.tracking_number }}</span>
+                                </div>
+                                {% if order.carrier %}
+                                <div class="tracking-item">
+                                    <span class="tracking-label">Carrier:</span>
+                                    <span class="tracking-value">{{ order.carrier }}</span>
+                                </div>
+                                {% endif %}
+                                {% if order.estimated_delivery_date %}
+                                <div class="tracking-item">
+                                    <span class="tracking-label">Est. Delivery:</span>
+                                    <span class="tracking-value">{{ order.estimated_delivery_date|date:"M d, Y" }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="order-footer">
+                            <div class="order-total">
+                                <span>Total:</span>
+                                ₹{{ order.total }}
+                            </div>
+                            <div class="order-actions">
+                                <a href="{% url 'track_order' order.id %}" class="order-action-btn btn-track">
+                                    📍 Track Order
+                                </a>
+                                <a href="{% url 'order_details' order.id %}" class="order-action-btn btn-view-details">
+                                    👁️ View Details
+                                </a>
+                                {% if order.can_be_cancelled %}
+                                <button onclick="showCancelModal('{{ order.id }}', '{{ order.order_number }}')" class="order-action-btn btn-cancel">
+                                    ❌ Cancel Order
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-orders">
+                <div class="no-orders-icon">📦</div>
+                <h3>No Orders Yet</h3>
+                <p>You haven't placed any orders. Start shopping to see your orders here!</p>
+                <a href="{% url 'products' %}" class="home-button">Start Shopping</a>
+            </div>
+        {% endif %}
+    </main>
+
+    <!-- Cancel Order Modal -->
+    <div id="cancelModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon">⚠️</div>
+            <h2 class="modal-title">Cancel Order?</h2>
+            <p class="modal-message">Are you sure you want to cancel order <strong id="modalOrderNumber"></strong>? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button onclick="confirmCancelOrder()" class="modal-btn modal-btn-confirm">Yes, Cancel Order</button>
+                <button onclick="closeCancelModal()" class="modal-btn modal-btn-cancel">No, Keep Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/home.js' %}"></script>
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+        let currentOrderId = null;
+
+        function showCancelModal(orderId, orderNumber) {
+            currentOrderId = orderId;
+            document.getElementById('modalOrderNumber').textContent = '#' + orderNumber;
+            document.getElementById('cancelModal').classList.add('active');
+        }
+
+        function closeCancelModal() {
+            currentOrderId = null;
+            document.getElementById('cancelModal').classList.remove('active');
+        }
+
+        function confirmCancelOrder() {
+            if (!currentOrderId) return;
+
+            const modal = document.getElementById('cancelModal');
+            const confirmBtn = modal.querySelector('.modal-btn-confirm');
+            const originalText = confirmBtn.textContent;
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Cancelling...';
+
+            fetch(`/cancel-order/${currentOrderId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeCancelModal();
+                    alert('Order cancelled successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while cancelling the order. Please try again.');
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = originalText;
+            });
+        }
+
+        document.getElementById('cancelModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCancelModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Policy - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .page-hero h1 { font-size: 3rem; margin-bottom: 20px; }
+        .content-section { max-width: 900px; margin: 60px auto 100px; padding: 0 20px; }
+        .policy-section {
+            background: white;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .policy-section h2 {
+            color: #fcb69f;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .policy-section h3 {
+            color: #ffecd2;
+            margin: 25px 0 15px 0;
+            background: #fcb69f;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        .policy-section p, .policy-section li {
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .cookie-type {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #fcb69f;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th { background: #f8f9fa; font-weight: 600; }
+        .last-updated {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="page-hero">
+        <h1>🍪 Cookie Policy</h1>
+        <p>Learn about how we use cookies on TechHub</p>
+    </section>
+
+    <section class="content-section">
+        <div class="last-updated">
+            Last Updated: November 1, 2025
+        </div>
+
+        <div class="policy-section">
+            <h2>1. What Are Cookies?</h2>
+            <p>Cookies are small text files that are placed on your device when you visit our website. They help us provide you with a better experience by remembering your preferences and understanding how you use our site.</p>
+            <p><strong>Cookies do NOT contain viruses or malware</strong> and cannot access information on your computer beyond what you allow.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>2. Types of Cookies We Use</h2>
+            
+            <div class="cookie-type">
+                <h3>Essential Cookies (Required)</h3>
+                <p><strong>Purpose:</strong> These cookies are necessary for the website to function properly.</p>
+                <p><strong>What they do:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Enable basic website functions like page navigation</li>
+                    <li>Maintain your login session</li>
+                    <li>Remember items in your shopping cart</li>
+                    <li>Process payments securely</li>
+                </ul>
+                <p><strong>Can you disable them?</strong> No - the website won't work properly without these.</p>
+            </div>
+
+            <div class="cookie-type">
+                <h3>Performance & Analytics Cookies</h3>
+                <p><strong>Purpose:</strong> Help us understand how visitors interact with our website.</p>
+                <p><strong>What they do:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Count visits and traffic sources</li>
+                    <li>Measure page performance</li>
+                    <li>Identify popular products and pages</li>
+                    <li>Detect technical errors</li>
+                </ul>
+                <p><strong>Can you disable them?</strong> Yes - through your browser settings or cookie preferences.</p>
+            </div>
+
+            <div class="cookie-type">
+                <h3>Functional Cookies</h3>
+                <p><strong>Purpose:</strong> Remember your choices and provide enhanced features.</p>
+                <p><strong>What they do:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Remember your language preference</li>
+                    <li>Recall your recently viewed products</li>
+                    <li>Save your wishlist items</li>
+                    <li>Remember your device settings</li>
+                </ul>
+                <p><strong>Can you disable them?</strong> Yes, but some features may not work as well.</p>
+            </div>
+
+            <div class="cookie-type">
+                <h3>Targeting & Advertising Cookies</h3>
+                <p><strong>Purpose:</strong> Show you relevant advertisements and measure campaign effectiveness.</p>
+                <p><strong>What they do:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Track products you've viewed</li>
+                    <li>Show personalized recommendations</li>
+                    <li>Display relevant ads on other websites</li>
+                    <li>Limit how many times you see an ad</li>
+                </ul>
+                <p><strong>Can you disable them?</strong> Yes - through cookie preferences or browser settings.</p>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <h2>3. Cookies We Use</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cookie Name</th>
+                        <th>Purpose</th>
+                        <th>Duration</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>sessionid</td>
+                        <td>Maintains your login session</td>
+                        <td>Session</td>
+                        <td>Essential</td>
+                    </tr>
+                    <tr>
+                        <td>csrftoken</td>
+                        <td>Security token for form submissions</td>
+                        <td>1 year</td>
+                        <td>Essential</td>
+                    </tr>
+                    <tr>
+                        <td>cart_id</td>
+                        <td>Remembers items in your cart</td>
+                        <td>30 days</td>
+                        <td>Essential</td>
+                    </tr>
+                    <tr>
+                        <td>_ga</td>
+                        <td>Google Analytics - visitor tracking</td>
+                        <td>2 years</td>
+                        <td>Analytics</td>
+                    </tr>
+                    <tr>
+                        <td>_gid</td>
+                        <td>Google Analytics - session tracking</td>
+                        <td>24 hours</td>
+                        <td>Analytics</td>
+                    </tr>
+                    <tr>
+                        <td>language_pref</td>
+                        <td>Remembers your language choice</td>
+                        <td>1 year</td>
+                        <td>Functional</td>
+                    </tr>
+                    <tr>
+                        <td>recently_viewed</td>
+                        <td>Tracks products you've viewed</td>
+                        <td>30 days</td>
+                        <td>Functional</td>
+                    </tr>
+                    <tr>
+                        <td>_fbp</td>
+                        <td>Facebook Pixel - ad tracking</td>
+                        <td>90 days</td>
+                        <td>Advertising</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="policy-section">
+            <h2>4. Third-Party Cookies</h2>
+            <p>We also use third-party services that may set cookies on your device:</p>
+            <ul style="margin-left: 30px;">
+                <li><strong>Google Analytics:</strong> Helps us understand website usage</li>
+                <li><strong>Payment Processors:</strong> Secure payment processing (Razorpay, PayU, etc.)</li>
+                <li><strong>Social Media Platforms:</strong> Social sharing buttons (Facebook, Twitter, Instagram)</li>
+                <li><strong>Advertising Networks:</strong> Display relevant ads</li>
+            </ul>
+            <p>These third parties have their own privacy and cookie policies. We recommend reviewing them.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>5. How to Manage Cookies</h2>
+            
+            <h3 style="background: none; color: #fcb69f; padding: 0;">Browser Settings</h3>
+            <p>You can control cookies through your browser settings:</p>
+            <ul style="margin-left: 30px;">
+                <li><strong>Chrome:</strong> Settings → Privacy and Security → Cookies</li>
+                <li><strong>Firefox:</strong> Options → Privacy & Security → Cookies and Site Data</li>
+                <li><strong>Safari:</strong> Preferences → Privacy → Cookies and Website Data</li>
+                <li><strong>Edge:</strong> Settings → Privacy → Cookies and Site Permissions</li>
+            </ul>
+
+            <h3 style="background: none; color: #fcb69f; padding: 0; margin-top: 25px;">Cookie Preference Center</h3>
+            <p>Use our Cookie Preference Center to customize your cookie settings:</p>
+            <div style="text-align: center; margin: 20px 0;">
+                <button class="cta-button" onclick="alert('Cookie preferences would open here')">Manage Cookie Preferences</button>
+            </div>
+
+            <h3 style="background: none; color: #fcb69f; padding: 0; margin-top: 25px;">Do Not Track</h3>
+            <p>Most browsers have a "Do Not Track" (DNT) feature. We respect DNT signals and will not track your browsing when this is enabled.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>6. Impact of Disabling Cookies</h2>
+            <p>If you disable cookies, you may experience:</p>
+            <ul style="margin-left: 30px;">
+                <li>❌ Unable to log in to your account</li>
+                <li>❌ Shopping cart not working properly</li>
+                <li>❌ Lost preferences and settings</li>
+                <li>❌ Less personalized experience</li>
+                <li>❌ Some features may not work</li>
+            </ul>
+            <p><strong>Note:</strong> Essential cookies are always required for the website to function.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>7. Cookie Consent</h2>
+            <p>When you first visit TechHub, we'll show you a cookie banner asking for your consent to use non-essential cookies. You can:</p>
+            <ul style="margin-left: 30px;">
+                <li><strong>Accept All:</strong> Allow all cookies for full functionality</li>
+                <li><strong>Reject All:</strong> Only essential cookies will be used</li>
+                <li><strong>Customize:</strong> Choose which types of cookies to allow</li>
+            </ul>
+            <p>You can change your preferences at any time through the Cookie Preference Center.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>8. Updates to This Policy</h2>
+            <p>We may update this Cookie Policy from time to time to reflect changes in our practices or for legal reasons. We'll notify you of significant changes.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>9. Contact Us</h2>
+            <p>If you have questions about our use of cookies:</p>
+            <ul style="margin-left: 30px; list-style: none;">
+                <li>📧 Email: privacy@techhub.com</li>
+                <li>📞 Phone: 1-800-TECHHUB</li>
+                <li>💬 Live Chat: Available on our website</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding: 30px; background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); border-radius: 10px;">
+            <p style="margin: 0; color: #333;"><strong>🍪 By continuing to use TechHub, you agree to our use of cookies as described in this policy.</strong></p>
+        </div>
+    </section>
+
+</body>
+</html>

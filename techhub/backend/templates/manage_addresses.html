@@ -1,0 +1,879 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Addresses - TechHub</title>
+    <link rel="icon" type="image/png" href="{% static 'images/techhub_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .addresses-main {
+            min-height: calc(100vh - 80px);
+            padding: 40px 0;
+        }
+
+        .addresses-hero {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b69 50%, #0a0a0a 100%);
+            padding: 40px 0;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .addresses-hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,245,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            top: -50%;
+            left: -50%;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .addresses-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffffff 0%, #00f5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .addresses-subtitle {
+            text-align: center;
+            color: #b0b0b0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .addresses-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .addresses-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .addresses-count {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+        }
+
+        .add-address-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-address-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,245,255,0.4);
+        }
+
+        .addresses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .address-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 25px rgba(0,245,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .address-card:hover {
+            border-color: rgba(0,245,255,0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,245,255,0.2);
+        }
+
+        .address-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .address-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .address-default-badge {
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .address-details {
+            color: #b0b0b0;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .address-details p {
+            margin-bottom: 5px;
+        }
+
+        .address-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-edit, .btn-delete, .btn-set-default {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: rgba(0, 245, 255, 0.1);
+            color: #00f5ff;
+            border: 1px solid rgba(0, 245, 255, 0.3);
+        }
+
+        .btn-edit:hover {
+            background: rgba(0, 245, 255, 0.2);
+            border-color: #00f5ff;
+        }
+
+        .btn-delete {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: #ff6b6b;
+        }
+
+        .btn-set-default {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-set-default:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .empty-state-text {
+            color: #b0b0b0;
+            margin-bottom: 30px;
+        }
+
+        .success-message, .error-message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            animation: slideDown 0.3s ease;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #4ade80;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            box-shadow: 0 10px 50px rgba(0, 245, 255, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00f5ff;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .modal-body {
+            color: #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #ff6b6b;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            color: #ffffff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #00f5ff;
+            box-shadow: 0 0 15px rgba(0,245,255,0.3);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #00f5ff;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #00f5ff 0%, #0080ff 100%);
+            color: #000;
+        }
+
+        .modal-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 245, 255, 0.4);
+        }
+
+        .modal-btn-danger {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #ffffff;
+        }
+
+        .modal-btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.4);
+        }
+
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .addresses-title {
+                font-size: 2rem;
+            }
+
+            .addresses-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .addresses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .address-actions {
+                flex-direction: column;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'home' %}">TechHub</a>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'products' %}">Products</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'deals' %}">Deals</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-icons">
+                    <a href="{% url 'cart' %}" class="cart-icon" title="Shopping Cart">🛒</a>
+                    <div class="user-menu">
+                        <span class="user-name">{{ user.username }}</span>
+                        <div class="dropdown">
+                            <a href="{% url 'profile' %}">Profile</a>
+                            <a href="{% url 'orders' %}">Orders</a>
+                            <a href="{% url 'logout' %}">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="addresses-main">
+        <section class="addresses-hero">
+            <div class="container">
+                <h1 class="addresses-title">📍 My Addresses</h1>
+                <p class="addresses-subtitle">Manage your shipping addresses</p>
+            </div>
+        </section>
+
+        <div class="addresses-container">
+            <div id="messageContainer"></div>
+
+            <div class="addresses-header">
+                <div class="addresses-count">
+                    <strong id="addressCount">{{ addresses.count }}</strong> saved address<span id="addressPlural">{{ addresses.count|pluralize:"es" }}</span>
+                </div>
+                <button class="add-address-btn" onclick="openAddModal()">
+                    ➕ Add New Address
+                </button>
+            </div>
+
+            <div class="addresses-grid" id="addressesGrid">
+                {% if addresses %}
+                    {% for address in addresses %}
+                    <div class="address-card" data-address-id="{{ address.id }}">
+                        <div class="address-card-header">
+                            <div>
+                                <div class="address-name">{{ address.full_name }}</div>
+                            </div>
+                            {% if address.is_default %}
+                            <span class="address-default-badge">Default</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="address-details">
+                            <p>{{ address.address_line1 }}</p>
+                            {% if address.address_line2 %}
+                            <p>{{ address.address_line2 }}</p>
+                            {% endif %}
+                            <p>{{ address.city }}, {{ address.state }} {{ address.zip_code }}</p>
+                            <p>{{ address.country }}</p>
+                            <p style="margin-top: 10px;">📞 {{ address.phone }}</p>
+                            <p>📧 {{ address.email }}</p>
+                        </div>
+
+                        <div class="address-actions">
+                            <button class="btn-edit" onclick='editAddress({{ address.id }}, {
+                                "full_name": "{{ address.full_name|escapejs }}",
+                                "phone": "{{ address.phone|escapejs }}",
+                                "email": "{{ address.email|escapejs }}",
+                                "address_line1": "{{ address.address_line1|escapejs }}",
+                                "address_line2": "{{ address.address_line2|escapejs }}",
+                                "city": "{{ address.city|escapejs }}",
+                                "state": "{{ address.state|escapejs }}",
+                                "zip_code": "{{ address.zip_code|escapejs }}",
+                                "country": "{{ address.country|escapejs }}",
+                                "is_default": {{ address.is_default|yesno:"true,false" }}
+                            })'>✏️ Edit</button>
+                            {% if not address.is_default %}
+                            <button class="btn-set-default" onclick="setDefaultAddress({{ address.id }})">⭐ Set Default</button>
+                            {% endif %}
+                            <button class="btn-delete" onclick="deleteAddress({{ address.id }})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📍</div>
+                    <div class="empty-state-title">No Addresses Yet</div>
+                    <p class="empty-state-text">Add your first address for faster checkout</p>
+                    <button class="add-address-btn" onclick="openAddModal()">
+                        ➕ Add Your First Address
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Address Modal -->
+    <div id="addressModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Add New Address</div>
+            <div class="modal-body">
+                <form id="addressForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="addressId" name="address_id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Full Name <span class="required">*</span></label>
+                        <input type="text" id="full_name" name="full_name" class="form-input" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Phone <span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" class="form-input" placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" class="form-input" placeholder="john@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address Line 1 <span class="required">*</span></label>
+                        <input type="text" id="address_line1" name="address_line1" class="form-input" placeholder="House No., Building Name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address Line 2</label>
+                        <input type="text" id="address_line2" name="address_line2" class="form-input" placeholder="Street, Area, Landmark">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <input type="text" id="city" name="city" class="form-input" placeholder="New Delhi" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State <span class="required">*</span></label>
+                            <input type="text" id="state" name="state" class="form-input" placeholder="Delhi" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">ZIP Code <span class="required">*</span></label>
+                            <input type="text" id="zip_code" name="zip_code" class="form-input" placeholder="110001" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Country <span class="required">*</span></label>
+                            <input type="text" id="country" name="country" class="form-input" value="India" required>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="is_default" name="is_default">
+                        <label for="is_default">Set as default address</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="saveAddress()">Save Address</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">⚠️ Delete Address?</div>
+            <div class="modal-body">
+                <p style="text-align: center;">Are you sure you want to delete this address? This action cannot be undone.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="modal-btn modal-btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>TechHub</h3>
+                <p>Your premier destination for cutting-edge electronics.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; {% now "Y" %} TechHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentAddressId = null;
+        let addressToDelete = null;
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === name + '=') {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageContainer = document.getElementById('messageContainer');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            messageContainer.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            setTimeout(() => {
+                messageContainer.innerHTML = '';
+            }, 5000);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAddModal() {
+            currentAddressId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Address';
+            document.getElementById('addressForm').reset();
+            document.getElementById('addressId').value = '';
+            document.getElementById('addressModal').classList.add('active');
+        }
+
+        function editAddress(addressId, data) {
+            currentAddressId = addressId;
+            document.getElementById('modalTitle').textContent = 'Edit Address';
+            document.getElementById('addressId').value = addressId;
+            document.getElementById('full_name').value = data.full_name;
+            document.getElementById('phone').value = data.phone;
+            document.getElementById('email').value = data.email;
+            document.getElementById('address_line1').value = data.address_line1;
+            document.getElementById('address_line2').value = data.address_line2 || '';
+            document.getElementById('city').value = data.city;
+            document.getElementById('state').value = data.state;
+            document.getElementById('zip_code').value = data.zip_code;
+            document.getElementById('country').value = data.country;
+            document.getElementById('is_default').checked = data.is_default;
+            document.getElementById('addressModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('addressModal').classList.remove('active');
+            currentAddressId = null;
+        }
+
+        function saveAddress() {
+            const form = document.getElementById('addressForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const formData = new FormData(form);
+            const csrftoken = getCookie('csrftoken');
+            const url = currentAddressId ? `/profile/addresses/edit/${currentAddressId}/` : '/profile/addresses/add/';
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    closeModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showMessage(data.error || 'Failed to save address.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            });
+        }
+
+        function setDefaultAddress(addressId) {
+            const csrftoken = getCookie('csrftoken');
+
+            fetch(`/profile/addresses/set-default/${addressId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Default address updated!', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showMessage(data.error || 'Failed to update.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred.', 'error');
+            });
+        }
+
+        function deleteAddress(addressId) {
+            addressToDelete = addressId;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            addressToDelete = null;
+            document.getElementById('deleteModal').classList.remove('active');
+        }
+
+        function confirmDelete() {
+            if (!addressToDelete) return;
+
+            const csrftoken = getCookie('csrftoken');
+
+            fetch(`/profile/addresses/delete/${addressToDelete}/`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Address deleted successfully!', 'success');
+                    closeDeleteModal();
+                    
+                    const card = document.querySelector(`[data-address-id="${addressToDelete}"]`);
+                    if (card) {
+                        card.style.animation = 'fadeOut 0.3s ease';
+                        setTimeout(() => {
+                            card.remove();
+                            
+                            const remainingCards = document.querySelectorAll('.address-card');
+                            const count = remainingCards.length;
+                            document.getElementById('addressCount').textContent = count;
+                            document.getElementById('addressPlural').textContent = count === 1 ? '' : 'es';
+                            
+                            if (count === 0) {
+                                setTimeout(() => {
+                                    window.location.reload();
+                                }, 500);
+                            }
+                        }, 300);
+                    }
+                } else {
+                    showMessage(data.error || 'Failed to delete.', 'error');
+                    closeDeleteModal();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred.', 'error');
+                closeDeleteModal();
+            });
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('addressModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+
+        // Phone validation
+        document.getElementById('phone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^0-9+\s-]/g, '');
+            e.target.value = value;
+        });
+
+        // ZIP code validation
+        document.getElementById('zip_code').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            e.target.value = value;
+        });
+
+        console.log('All-in-One Address Management loaded!');
+    </script>
+</body>
+</html>
